@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Challenge252",
+  "challenge_module": "Challenge",
   "solution_module": "Solution.GaugeGroups.WilsonLimits",
   "theorem_names": [
     "YangMills.GaugeGroups.continuum_limit",
