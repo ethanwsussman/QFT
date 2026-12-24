@@ -1,0 +1,8 @@
+import YangMills.Lattice.Coordinates.HolomorphyAndPowerSeries
+import YangMills.Lattice.StandingParameters
+import YangMills.Lattice.Coordinates.AveragesAndWeightsProof
+import YangMills.Lattice.Coordinates.CovariantAdjointsBySummationByParts
+import YangMills.Lattice.GaugeGroup.SpecialUnitaryMatrixCalculus
+namespace YangMills.Construction.Averaging.SmallFieldAnalyticity
+alias coe_toSublattice := _root_.YangMills.Construction.SeparatedSequences.BlockAverages.coe_toSublattice
+end YangMills.Construction.Averaging.SmallFieldAnalyticity
