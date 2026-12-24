@@ -1,0 +1,3 @@
+import Solution.GaugeGroups.StepReadout  import Solution.GaugeGroups.StepForms  import Solution.GaugeGroups.FluxResponse.Anchor
+namespace YangMills.GaugeGroups.SimpleModel.Blocking  open Construction RunningCouplingSlope Helix Filter Plane FlatChain  open scoped Topology
+/-- Project out the two-colour part on the same torus and the same minimizing chain. The remaining scalar trace uses the actual contour covariance. -/ noncomputable def stepForm (S : SimpleModel) (a : ℝ) (L : ℕ) [NeZero L] (K j n : ℕ) := S.model.adjointCasimir/8 * stepDifference a L (K+1) (2*L^n) j + (S.colourFactor-3*S.model.adjointCasimir/8) * stepReading a L K (2*L^n) j

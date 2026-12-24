@@ -1,0 +1,4 @@
+import Mathlib.Analysis.Calculus.ContDiff.Operations  import Mathlib.Tactic.Ring
+/-! Addition of the two sums after the coarse action has become constant. -/  namespace YangMills.GaugeGroups.SimpleModel.RG.StepSetup.Dilation  variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem free_third_sum {f g : E → ℝ} (t : E) (v : Fin 3 → E) (d : ℝ) {A B P x D H : ℝ} (hf : ContDiffAt ℝ 3 f t ∧ |iteratedFDeriv ℝ 3 f t v| ≤ A*(x+x*P)*D) (hg : ContDiffAt ℝ 3 g t ∧ |iteratedFDeriv ℝ 3 g t v| ≤ B*x*H) : let F := fun w => f w + g w + d; ContDiffAt ℝ 3 F t ∧ |iteratedFDeriv ℝ 3 F t v| ≤ (A*(1+P)*D+B*H)*x := by
+  intro F; refine ⟨(hf.1.add hg.1).add contDiffAt_const,?_⟩; unfold F; rw [iteratedFDeriv_add_const (by decide : 1 ≤ 3), fun_iteratedFDeriv_add_apply hf.1 hg.1,_root_.add_apply]; exact (abs_add_le _ _).trans ((add_le_add hf.2 hg.2).trans_eq (by ring))
