@@ -1,0 +1,99 @@
+import YangMills.Moments.Correlations.ContractionOfTheResponseProof
+import YangMills.Moments.Correlations.FrameOverACutTopProof
+import YangMills.Moments.Correlations.ClassicalFormsKillClosedFormsProof
+import YangMills.Moments.Correlations.OneStepOfTheMeansOfFormsProof
+import YangMills.Moments.Correlations.LatticeNumberNearTheCyclicFormulaProof
+import YangMills.Moments.Correlations.MeanOverTheFluctuationOfAGoodStateProof
+import YangMills.Moments.Correlations.ResponseOfTheFrameFieldAtOneProof
+import YangMills.Assembly.ReflectionAndReconstruction
+
+namespace YangMills.Construction.TheStatementsProvedTogether
+alias lattice_fourier_green_identities := PeriodicLattice.VectorClasses.FourierFactsAndGreenIdentities.holds
+alias torus_curvature_proj_eq_curl_green := MomentLaw.torusCurvatureProjection_eq_curl_green
+alias torus_second_diff_near_continuum := MomentLaw.torusSecondDiffNearContinuum_holds
+
+alias weights_sites_below_scale := MomentLaw.weightsSitesBelowScaleStatement_holds
+alias far_level_near_scale := MomentLaw.farLevelNearScale_of_bounds
+theorem moments_near_product_at_separated_scale : MomentLaw.productApproxAtLastSeparatedStatement :=
+  MomentLaw.productApproxAtLastSeparated_holds separated_supports_products_multiscale
+    markedMoments_below_level two_point_function_total_covariance
+    weights_sites_below_scale
+theorem farLevel_support_sites : MomentLaw.farLevelSupportSitesStatement :=
+  MomentLaw.farLevelSupportSites_of_parts far_level_near_scale weights_sites_below_scale
+theorem trivial_hessian_posDef : MomentLaw.trivialHessianPosDefStatement :=
+  MomentLaw.trivialHessianPosDef chartEnergy_kernel_bound
+theorem moment_chain_built_downward : MomentLaw.chainBuiltDownwardStatement :=
+  MomentLaw.chainBuiltDownward MomentMethod.bareMaxwellForm_holds trivial_hessian_posDef
+theorem classical_forms_annihilate_closed : MomentLaw.classicalFormsAnnihilateClosedStatement :=
+  MomentLaw.classicalFormsAnnihilateClosed level_share_split level_shares_curvature_family
+theorem scale_window : MomentLaw.scaleWindowStatement := MomentLaw.scaleWindowStatement_of_farLevel far_level_near_scale
+theorem good_config_cutoff : MomentLaw.goodConfigCutoffStatement :=
+  MomentLaw.goodConfigCutoffStatement_proof scale_window
+alias forms_determine_curvature := MomentLaw.formsReadCurvature_proof
+alias gaussian_chain_coordinates := MomentLaw.gaussianChainCoordinates
+theorem gaussian_chain_fluctuations : MomentLaw.gaussianChainFluctuationsStatement :=
+  MomentLaw.gaussianChainFluctuations trivial_hessian_posDef chart_energy_hessian_rows_eventually
+theorem classicalForms_approx_responses : MomentLaw.classicalFormsApproxStatement :=
+  MomentLaw.classicalFormsApproxStatement_holds step_remainder_at_frame_field
+    (MomentLaw.framesPullbackForms mirror_frames_bound_by_minimizer MomentLaw.twoDecayingFormsSumStatement_holds)
+    (MomentLaw.pullbackFormBound_holds two_gauged_response_sum_bound axial_response_of_minimizers)
+    classical_forms_annihilate_closed level_shares_uniform weights_close_to_block_means TorusFields.coldNear
+
+theorem completed_form_estimates : MomentLaw.completedFormEstimatesStatement :=
+  MomentLaw.completedFormEstimates gaussian_chain_fluctuations
+    classical_forms_annihilate_closed classicalForms_approx_responses
+    weights_sites_below_scale weights_close_to_block_means
+theorem cumulant_approx_free : MomentLaw.levelCumulantApproxStatement :=
+  MomentLaw.levelCumulantApprox moment_chain_built_downward
+    (CompletedForms.completedFormAcrossStep_holds level_share_split
+       level_shares_curvature_family classical_forms_annihilate_closed)
+    completed_form_estimates
+theorem response_near_quadratic : MomentLaw.supportTotalNearQuadraticStatement :=
+  MomentLaw.supportTotalNearQuadraticStatement_holds classicalForms_approx_responses good_config_cutoff
+    scale_window weights_sites_below_scale farLevel_support_sites
+theorem point_states_live : MomentLaw.liveStatesStatement :=
+  MomentLaw.liveStatesStatement_holds box_law_state_density weighted_response_chain_isProbabilityMeasure
+theorem response_contraction : MomentLaw.ForAllParameters MomentLaw.responseContractionAt :=
+  MomentLaw.responseContraction_holds flat_chain_curl_bound flat_chain_energy_near_cell axial_response_of_minimizers
+theorem support_form_curvature_kernel : MomentLaw.supportFormCurvatureKernelStatement :=
+  MomentLaw.supportFormCurvatureKernel_proof classical_forms_annihilate_closed classicalForms_approx_responses farLevel_support_sites
+theorem form_means_formula : MomentLaw.formMeansStatement :=
+  MomentLaw.FormMeans.formMeansStatement_holds response_contraction completed_form_estimates
+    gaussian_chain_fluctuations rgStep_hessian_posDef
+theorem form_means_at_weight : MomentLaw.formMeansAtWeightStatement :=
+  MomentLaw.FormMeansAtWeight.formMeansAtWeightStatement_holds scale_window support_form_curvature_kernel response_contraction form_means_formula
+alias axial_gauge_path_bounds := MomentLaw.axialGaugePathBounds_holds
+theorem frame_over_cut_top : MomentLaw.frameOverCutTopStatement := MomentLaw.frameOverCutTop_holds
+    (MomentMethod.coldFormCoordinateStatement_holds flat_response_scalar) reflectedFrame_chain_bounds
+theorem frames_near_response : MomentLaw.framesNearResponseStatement :=
+  MomentLaw.framesNearResponse_holds good_config_cutoff response_contraction scale_window frame_over_cut_top
+theorem coldGround_moments : MomentLaw.coldGroundMomentsStatement :=
+  MomentLaw.coldGroundMoments_proof cold_coordinate_data cold_half_law_isProbabilityMeasure cold_expansion_regular
+theorem cold_fine_field_law : MomentLaw.coldFineFieldStatement :=
+  MomentLaw.coldFineField_proof frames_near_response MomentLaw.fineFieldOverCutTop
+    coldGround_moments MomentLaw.curlOverReference
+theorem state_forgets_rotated_box_field : MomentLaw.forgetsRotatedFieldStatement :=
+  MomentLaw.forgetsRotatedField_holds case_mean_eq_gas_expectation polymer_gas_columns_small
+    hull_state_hot_case
+    local_means_close_on_box coldChart_setting_admissible
+    (WeightedResponses.boundedCaseFunctionIntegrable configuration_weight_measurable)
+    frame_gauge_translation_covariant
+    field_haar_invariant_under_symmetries coarse_labels_standard coarseWeight_eq_zero_of_factor_eq_zero
+theorem good_state_mean_forgets : MomentLaw.goodStateMeanForgetsStatement :=
+  MomentLaw.goodStateMeanForgets state_forgets_rotated_box_field frames_near_response coarse_hull_is_hull
+theorem hessian_over_exp_field : MomentLaw.hessianOverExpFieldStatement :=
+  MomentLaw.hessianOverExpField_proof hessianEntry_lipschitz hessian_at_flat_colour_diagonal chartEnergy_kernel_bound
+theorem good_state_low_temperature_law : MomentLaw.goodStateColdLawStatement :=
+  MomentLaw.goodStateColdLaw hessian_over_exp_field
+    gaussian_chain_fluctuations rgStep_hessian_posDef
+    (MomentLaw.goodStatePotentialNearHessian cold_coordinate_data cold_expansion_regular frames_near_response)
+    convex_measure_moment_bound cutoff_deriv_moments_bound
+theorem goodConfig_fluctuation_mean : MomentLaw.fluctuationMeanOfGoodStateStatement :=
+  MomentLaw.fluctuationMeanOfGoodState (MomentMethod.gaussianComparison
+    (WeightedResponses.cutoffIntegrationByParts cutoff_factor_radial))
+    good_state_low_temperature_law
+    frames_near_response form_means_at_weight form_means_formula farLevel_support_sites
+theorem form_product_mean_step : MomentLaw.formProductMeanStepStatement :=
+  MomentLaw.formProductMeanStepStatement_holds (MomentLaw.cutoffMeanBoundsStatement_holds good_config_cutoff form_means_at_weight chain_measurable)
+    good_state_mean_forgets cold_fine_field_law goodConfig_fluctuation_mean farLevel_support_sites
+end YangMills.Construction.TheStatementsProvedTogether

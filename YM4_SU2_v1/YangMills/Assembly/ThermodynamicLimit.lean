@@ -1,0 +1,280 @@
+import YangMills.Moments.FreeEnergy.TranslationsCarryTheBasesAtEverySideProof
+import YangMills.Moments.Observables.ColdLawOfAStepIsALawProof
+import YangMills.Flow.Observables.RestOfAStepAtTheFrameFieldProof
+import YangMills.Response.Observables.ResponseOfAStepKeepsTheGaugeProof
+import YangMills.Expansion.Observables.ScoreOfAClassIsPaidProofForm
+import YangMills.Flow.Observables.TotalOfThePartsProof
+import YangMills.Expansion.Observables.GasOfAResponseAtColdFieldsProof
+import YangMills.Moments.Correlations.CopiesAtARadiusWithNoLevelProof
+import YangMills.Moments.Correlations.CopiesAtTheLevelOfTheirRadiusProof
+import YangMills.Moments.FreeEnergy.FreeEnergyBeforeTheFloorProof
+import YangMills.Flow.FreeEnergy.GrowthOfTheFreeEnergyProof
+import YangMills.Flow.FreeEnergy.MeanScoresOverAStepProof
+import YangMills.Flow.FreeEnergy.MeansInTheSettingsAreBorelProof
+import YangMills.Flow.FreeEnergy.ValuesOnTwoToriProof
+import YangMills.Gibbs.Chessboard.ArrayFallsWithThePeriodsProof
+import YangMills.Response.Observables.IsometriesCarryTheScoresProof
+import YangMills.Expansion.Observables.SplitOfAConvexLawProof
+import YangMills.Moments.Correlations.CopiesAreCurvaturesOfTheirWeightsProof
+import YangMills.Response.GibbsStateAgainstTheTorusOnABoxProof
+import YangMills.Flow.ObservableOffTheFacesIsInTheCellProof
+import YangMills.Lattice.Coordinates.ThePlainActionIsAnActionByStructureMaps
+import YangMills.Gibbs.Chessboard.JensenInequalityFromThePeriodsOfTheStateProof
+import YangMills.Moments.Bounds.CumulantOfVariablesWithBoundedCentredMomentsProof
+import YangMills.Moments.Bounds.ProductOverDistinctCellsProof
+import YangMills.Moments.Bounds.OneGridForEveryPieceProof
+import YangMills.Moments.Bounds.OneProductOfPiecesProof
+import YangMills.Expansion.ArithmeticOfMirrorGridsProof
+import YangMills.Gibbs.Chessboard.CoveringAndCopies
+import YangMills.Gibbs.Chessboard.ExpansionOfTheCrossingKernelProof
+import YangMills.Gibbs.Chessboard.ExpectationOnTheSideGroupProof
+import YangMills.Gibbs.Chessboard.GroupCoordinateByCoordinateProof
+import YangMills.Response.InducedIsometriesOfTheTorusProof
+import YangMills.Gibbs.Chessboard.ThreeEvaluationRulesProof
+import YangMills.Response.Fields.PeriodisationAndThreeIdentitiesOfTheCoveringProof
+import YangMills.Gibbs.Coordinates.GridDataOfEqualSidesProof
+import YangMills.Moments.Bounds.CentredMomentsInTheCoarseCaseProof
+import YangMills.Assembly.GibbsStates
+import YangMills.Expansion.Bounds.DescentFromSelectedExpansion
+namespace YangMills.Construction.TheStatementsProvedTogether
+theorem torus_limits_periodic_gibbs : YangMills.Construction.InfiniteLattice.TorusLimitsSubsetPeriodicGibbs :=
+  InfiniteLattice.PeriodicGibbsOfTorusLimits.torusLimitsSubsetPeriodicGibbs_holds
+    LatticeSymmetries.infinite_lattice_bond_gauge_basic
+    TheStatementsProvedTogether.periodicLift_in_window
+    LatticeSymmetries.gibbs_class_gauge_invariant_compact
+theorem periodic_gibbs_reflection_symmetries :
+    YangMills.Construction.InfiniteLattice.PeriodicGibbsSymmetries.Statement := periodic_gibbs_states_at_spacing
+theorem infinite_volume_limits_exist : YangMills.Construction.InfiniteLattice.InfiniteVolumeLimitsExist :=
+  InfiniteLattice.infiniteVolumeLimitsExist_holds
+    _root_.YangMills.Construction.WilsonLaw.liftedWilsonMeasure_isProbability
+theorem reflection_grid_arithmetic : YangMills.Construction.ChessboardTori.ReflectionGridArithmetic.Statement :=
+  ChessboardTori.ReflectionGridArithmetic.holds EqualSideGrids.statement_holds
+alias reflection_group_coordinatewise := _root_.YangMills.Construction.ChessboardTori.ReflectionGroupCoordinatesProof.statement_holds
+theorem chessboard_lifting_rules : YangMills.Construction.ChessboardTori.LiftingRules.Statement :=
+  ChessboardTori.LiftingRules.holds TorusLifts.projectionSurjectivity
+theorem chessboard_torus_induced_isometries : YangMills.Construction.ChessboardTori.TorusInducedSymmetries.Statement :=
+  ChessboardTori.TorusInducedSymmetries.statement_proof
+    reflection_group_coordinatewise
+theorem chessboard_grid_basic : YangMills.Construction.ChessboardTori.GridBasicProperties.Statement :=
+  ChessboardTori.GridBasicProperties.proof
+    reflection_group_coordinatewise
+    (ChessboardTori.CellFunctionCopies.statement_holds reflection_group_coordinatewise)
+    chessboard_torus_induced_isometries
+    (ChessboardTori.TorusReflectionGroup.holds
+       reflection_grid_arithmetic
+       reflection_group_coordinatewise
+       chessboard_torus_induced_isometries
+       chessboard_lifting_rules)
+    ChessboardTori.ProjOnGridCells.statement_holds
+theorem chessboard_cells_blocks_parity : YangMills.Construction.ChessboardTori.CellsBlocksAndSigns.Statement :=
+  ChessboardTori.CellsBlocksAndSigns.statement_holds reflection_grid_arithmetic
+theorem chessboard_cyclic_trace : YangMills.Construction.ChessboardTori.CyclicTraceFormula.Statement :=
+  ChessboardTori.CyclicTraceFormula.statement_holds
+    ChessboardTori.KernelExpansion.statement_holds
+    Matrices.ComplexMatrix2.haar_invariance_properties
+    SquareSummable.CyclicTraceProducts.cyclicTraceProductBounds_holds
+theorem chessboard_torus_quotient_maps : YangMills.Construction.ChessboardTori.QuotientMapsStatement :=
+  ChessboardTori.InducedQuotientMaps.quotientMaps ChessboardTori.ProjOnEdgesAndFaces.holds
+theorem rectangular_torus_quotient : ChessboardTori.BoxTorusQuotient.Statement :=
+  ChessboardTori.BoxTorusQuotient.statement_holds ChessboardTori.ProjOnEdgesAndFaces.holds chessboard_torus_quotient_maps chessboard_grid_basic
+theorem cellFunctionFamilies_transfer_picture : ChessboardTori.CellFamiliesInTransferSetup.Estimate :=
+  ChessboardTori.CellFamiliesInTransferSetup.proof rectangular_torus_quotient
+    (ChessboardTori.SlabSymmetries.proof chessboard_torus_quotient_maps) chessboard_cyclic_trace chessboard_grid_basic
+theorem chessboard_torus_reduction : YangMills.Construction.ChessboardTori.TorusReduction.Statement :=
+  ChessboardTori.TorusReduction.proof
+    reflection_grid_arithmetic
+    chessboard_cells_blocks_parity
+    chessboard_lifting_rules
+    chessboard_grid_basic
+    cellFunctionFamilies_transfer_picture
+    (ChessboardTori.PeriodExpectation.holds
+      ChessboardTori.ProjOnEdgesAndFaces.holds
+      reflection_grid_arithmetic
+      LatticeSymmetries.wilsonWeight_gauge_invariant)
+    LatticeSymmetries.wilsonWeight_gauge_invariant
+theorem chessboard_seminorms_torus : YangMills.Construction.ChessboardTori.TorusChessboardSeminorms.Statement :=
+  ChessboardTori.TorusChessboardSeminorms.proof
+    chessboard_torus_reduction
+    chessboard_grid_basic
+    LatticeSymmetries.wilsonWeight_gauge_invariant
+theorem chessboard_estimate_reflection_grid :
+    YangMills.Construction.ChessboardTori.ChessboardBoundOnReflectionGrids.Statement :=
+  ChessboardTori.ChessboardBoundOnReflectionGrids.proof
+    chessboard_torus_reduction
+    chessboard_seminorms_torus
+    chessboard_grid_basic
+    reflection_grid_arithmetic
+
+theorem reflection_grid_properties : MirrorGridsAllSides.MirrorGridFacts :=
+  ⟨chessboard_grid_basic, chessboard_torus_reduction, fun _ _ _ h => MirrorGridsAllSides.cellObservables_mono h,
+    MirrorGridsAllSides.allGridsFiniteCellsInCoarserCell_holds⟩
+theorem chessboard_estimate_all_sides : MirrorGridsAllSides.chessboardEstimate_allSides :=
+  ⟨chessboard_seminorms_torus, chessboard_estimate_reflection_grid⟩
+theorem jensen_bound_from_reflections : MirrorGridsAllSides.JensenBoundFromReflections.Statement :=
+  MirrorGridsAllSides.JensenBoundFromReflections.statement_holds periodic_gibbs_reflection_symmetries
+    (ChessboardTori.GibbsBoundByTorusOnBlock.gibbsBoundByTorusOnBlock_holds
+      LatticeSymmetries.infinite_lattice_bond_gauge_basic periodicLift_in_window
+      _root_.YangMills.Construction.WilsonLaw.liftedWilsonMeasure_isProbability)
+    LatticeSymmetries.wilsonWeight_gauge_invariant chessboard_cells_blocks_parity reflection_grid_properties
+    chessboard_estimate_reflection_grid
+theorem mirrorGrid_chessboard_domination_all_sides : MirrorGridsAllSides.ChessboardDomination.Statement :=
+  MirrorGridsAllSides.ChessboardDomination.holds chessboard_estimate_all_sides reflection_grid_properties jensen_bound_from_reflections
+theorem smeared_observable_mem_cell : ReflectedCopies.SmearedMemCellObservables :=
+  ReflectedCopies.smearedMemCellObservables_of_linkFunctions functions_of_link_subsets
+theorem cell_function_mean_value_bounds : AdmissibleConstants.CellFunctionMeanBounds :=
+  ReflectedCopies.cellFunctionMeanBounds_holds
+    (ReflectedCopies.tiledMeanIsPeriodicExpectation_of reflection_grid_properties) smeared_observable_mem_cell
+    (AdmissibleConstants.distinctCellProductBound_holds mirrorGrid_chessboard_domination_all_sides)
+    chessboard_estimate_all_sides reflection_grid_properties
+theorem centered_product_bound : AdmissibleConstants.CenteredProductBound :=
+  AdmissibleConstants.centeredProductBound_holds AdmissibleConstants.gridOffsetAvoidsPoints_holds cell_function_mean_value_bounds
+    (AdmissibleConstants.distinctCellProductBound_holds mirrorGrid_chessboard_domination_all_sides)
+alias factorial_sum_le_card := _root_.YangMills.Construction.CouplingFlow.factorialSumBound_holds
+theorem cumulant_bound_of_centred_moments : AdmissibleConstants.CumulantBoundByCentredMoments :=
+  AdmissibleConstants.CentredMomentBound.cumulantBoundByCentredMoments_holds cumulant_moment_relations joint_cumulant_moment_expansion factorial_sum_le_card
+theorem cumulant_bounds_of_admissible_constants : AdmissibleConstants.CumulantConditionsOfInequality :=
+  AdmissibleConstants.cumulantBoundsOfInequality_holds
+    (SystemOfAdmissibleConstants.FineCaseMoments.fineCaseMomentBound_holds SystemOfAdmissibleConstants.hatPartitionOfUnity_prop_holds
+      centered_product_bound)
+    (SeparatedMoments.coarseCaseMomentBound_of_smearedBound AdmissibleConstants.smearedObservableBound_holds)
+    cumulant_bound_of_centred_moments LatticeSymmetries.smeared_energy_isometry_action
+theorem tiled_integral_antitone_period : ReflectedCopies.TiledIntegralFallsWithPeriods :=
+  ReflectedCopies.tiledIntegralFallsWithPeriods_of_stretch
+    (ChessboardTori.TorusStretchBound.proof cellFunctionFamilies_transfer_picture chessboard_cyclic_trace)
+theorem inequality_of_sixteen_reflected_copies : ReflectedCopies.SixteenCopiesImpliesInequality :=
+  ReflectedCopies.sixteenCopiesImpliesInequality_holds
+    (ReflectedCopies.chessboardNormBoundedByMinimalTorus_of_tiledIntegralFalls tiled_integral_antitone_period)
+    tiled_integral_antitone_period smeared_observable_mem_cell
+theorem haar_ball_mass_cubic_lower_bound : HaarBalls.HaarMassCubicLowerBound :=
+  HaarBalls.haarMassCubicLowerBound_of_weylIntegrationFormula weyl_integration_formula_su2
+theorem wilsonPartition_bounds : ReflectedCopies.WilsonPartitionBounds :=
+  ReflectedCopies.wilsonPartitionBounds haar_ball_mass_cubic_lower_bound
+theorem flow_functional_integral : FreeEnergies.flowFunctionalIntegral :=
+  FreeEnergies.flowFunctionalIntegral_of_chainLaw weighted_response_chain_isProbabilityMeasure
+theorem hull_free_energy_lower_bound : HullTrees.freeEnergyLowerBoundStatement :=
+  HullTrees.freeEnergyLowerBound_of flow_functional_integral
+    TorusLumps.expansionBasicBounds haar_ball_mass_cubic_lower_bound
+    (ColdFieldAction.coldActionBound_of_sharesSumToAction shares_sum_eq_action)
+theorem reflected_copies_ratio_bounded : ReflectedCopies.TorusRatioBoundedStatement :=
+  ReflectedCopies.torusRatioBoundedStatement_holds
+    (FreeEnergies.partitionPowerBound_of_bounds TorusLumps.expansionBasicBounds hull_free_energy_lower_bound
+       (FreeEnergies.logFlowAtTrivialTwoTori_holds hot_part_factorization log_integral_eq_sum_activity
+          FreeEnergiesOfTheFlow.trivialFieldSettingsAgree densities_are_local cold_gas_bounds
+          coldChart_setting_admissible)
+       flow_functional_integral)
+    wilsonPartition_bounds
+theorem edge_score_properties : WeightedResponses.BondScoreProperties :=
+  WeightedResponses.BondScore.bondScoreProperties_holds bondKernel_measurable
+theorem isometry_preserves_scores : WeightedResponses.isometriesPreserveScoresStatement :=
+  WeightedResponses.isometriesPreserveScores edge_score_properties
+alias scored_mass_of_field := TorusLumps.scoredHullMass_le
+theorem cluster_score_integral_bound : ResponseInTheExpansion.clusterScoreIntegralBound :=
+  ResponseInTheExpansion.clusterScoreIntegralBound_holds insert_class_mass_le configuration_mass_eq_integral
+    polymerActivity_measurable measurableSet_allowed_states gasConfig_isAdmissible
+theorem case_mean_eq_gas_expectation : WeightedResponses.caseMeanEqGasMeanStatement :=
+  WeightedResponses.caseMean_eq_gasExpectation ground_mass_eq_polymer_gas_sum coarse_state_is_gas
+    gas_activity_bounded gasConfig_isAdmissible configuration_mass_eq_integral gas_integrand_measurable
+theorem bond_scores_agree_near_blocks : WeightedResponses.BondScoresAgreeNearBlocks :=
+  WeightedResponses.bondScoresAgreeNearBlocks_holds bond_kernel_local edge_score_properties
+alias weighted_block_mean_linear_local := WeightedResponses.blockMeanIsLinearAndLocal_holds
+theorem weights_close_to_block_means : WeightedResponses.WeightsCloseToBlockMeans :=
+  WeightedResponses.NearMeans.weightsCloseToBlockMeans weighted_block_mean_linear_local
+theorem setting_mean_measurable : FreeEnergies.settingMeanMeasurableStatement :=
+  FreeEnergies.settingMean_measurable gasConfig_isAdmissible measurable_contour_mean measurable_level_share_off_hot
+theorem chart_response_comparison : WeightedResponses.ChartResponseComparison :=
+  WeightedResponses.chartResponseComparison_holds local_means_close_on_box frame_coord_local
+    configuration_mass_eq_integral bond_scores_agree_near_blocks
+    edge_score_properties
+theorem gas_mean_score_product_bound : YangMills.Construction.FreeEnergies.gasMeanScoreProductBound :=
+  FreeEnergies.gasMeanScoreProductBound_of_clusterBounds
+    cluster_score_integral_bound
+    gas_activity_bounded
+    cluster_sum_le exists_coupling_floor
+    Dobrushin.meanOfProduct_holds ground_mass_eq_polymer_gas_sum dobrushin_activity_conditional_laws
+    case_integrand_measurable gas_integrand_measurable
+theorem mean_site_scores_step_bound : FreeEnergies.meanSiteScoresStepBound :=
+  FreeEnergies.meanSiteScoresStepBound_of_gas gas_mean_score_product_bound case_mean_eq_gas_expectation
+
+theorem centered_step_score_bound : ResponseInTheExpansion.MultiScaleMoments.centeredStepScoreBound :=
+  FreeEnergies.centeredStepScore_of_scores mean_site_scores_step_bound edge_score_properties weights_close_to_block_means
+theorem centered_support_response_bounds : ResponseInTheExpansion.centeredSupportResponseBounds :=
+  FreeEnergies.centeredSupportResponseBounds_of_scores centered_step_score_bound edge_score_properties
+theorem gasSupport_means_decorrelate : YangMills.Construction.ResponseInTheExpansion.GasSupportMeansDecorrelate :=
+  ResponseInTheExpansion.Decorrelation.decorrelate polymer_gas_columns_small
+    cluster_score_integral_bound chart_response_comparison edge_score_properties
+    gasSum_near_block_bound exists_coupling_floor gasConfig_isAdmissible configuration_mass_eq_integral
+    setting_mean_measurable
+    weights_close_to_block_means
+    centered_support_response_bounds cluster_sum_le
+
+theorem coupling_flow_descends_at_selected_parameters : WeightedResponses.FlowDescendsAtSelectedParameters :=
+  CouplingFlow.descent_from_selected_expansion blockStep_pieces_bounds common_one_loop_slope_at_large_sides
+theorem kernel_product_along_perturbation : ResponseInTheExpansion.KernelProductAlongPerturbation :=
+  ResponseInTheExpansion.kernelProductAlongPerturbation_of_jets edge_score_properties
+theorem site_score_bounds : ResponseInTheExpansion.siteScoreBounds :=
+  ResponseInTheExpansion.siteScoreBounds_holds mean_site_scores_step_bound case_mean_eq_gas_expectation
+theorem gas_shifts_are_cold_expectations : ResponseInTheExpansion.GasShiftsAreColdExpectations :=
+  ResponseInTheExpansion.gasShiftsAreColdExpectations_holds site_score_bounds case_integrand_measurable
+    edge_score_properties
+theorem response_gas_terms_smooth : WeightedResponses.GasTermsOfResponseSmooth :=
+  ResponseInTheExpansion.gasTermsOfResponseSmooth_of gas_shifts_are_cold_expectations marked_smoothness.2 kernel_product_along_perturbation contDiffOn_integral_of_param TorusFields.coldNear edge_score_properties
+alias site_weight_extends := WeightedResponses.agreeingWeightExtension
+theorem polymer_gas_response_bounds : WeightedResponses.GasResponseBounds :=
+  ResponseInTheExpansion.gasResponseBounds_of_components
+    (ResponseInTheExpansion.gasObservableBoundsStatement_holds two_grounds_oscillation_comparison
+       polymer_gas_columns_small gasSum_near_block_bound exists_coupling_floor)
+    chart_response_comparison cluster_score_integral_bound setting_mean_measurable site_weight_extends
+    gasConfig_isAdmissible edge_score_properties configuration_mass_eq_integral
+theorem gasTerm_coldFields : WeightedResponses.GasTermAtColdFields :=
+  WeightedResponses.AtColdFields.gasTermAtColdFields_holds polymer_gas_response_bounds response_gas_terms_smooth weights_close_to_block_means landau_kolmogorov_multivariate_at_zero
+theorem coldStep_integral_eq_gas_mean : WeightedResponses.coldStepIntegralEqGasMean :=
+  WeightedResponses.coldStepIntegralEqGasMean_holds site_score_bounds edge_score_properties
+theorem cold_coordinate_data : MomentLaw.coldCoordinateDataStatement :=
+  ColdImage.coldCoordinates_at_parameters smallFieldChart_setting_isSmallField cold_expansion_regular weyl_integration_formula_su2
+theorem cold_step_above_frames : ResponseInTheExpansion.coldStepAboveFramesStatement :=
+  ResponseInTheExpansion.coldStepAboveFrames_holds coldStep_integral_eq_gas_mean cold_coordinate_data
+theorem cold_half_law_isProbabilityMeasure : ResponseInTheExpansion.coldHalfLawIsLawStatement :=
+  ResponseInTheExpansion.coldHalfLawIsLaw cold_coordinate_data
+theorem score_tail_expansion : WeightedResponses.ScoreRemainderExpansion :=
+  WeightedResponses.scoreRemainderExpansion_of_haarGap haar_gap_log_tail haar_gap_tail_smooth
+theorem scores_above_frames : ResponseInTheExpansion.scoresAboveFramesStatement :=
+  ResponseInTheExpansion.scoresAboveFramesStatement_holds cold_half_law_isProbabilityMeasure
+    contour_mean_at_cold_field edge_score_properties weyl_integration_formula_su2 score_tail_expansion
+    measurable_contour_mean
+theorem level_share_bounded_continuous : LevelShares.LevelShareBoundedContinuous :=
+  LevelShares.levelShareBoundedContinuous_holds level_shares_curvature_family
+theorem image_of_one_at_block : ResponseInTheExpansion.imageOfOneAtBlockStatement :=
+  ResponseInTheExpansion.imageOfOneAtBlockStatement_holds cold_step_above_frames scores_above_frames level_share_bounded_continuous weighted_block_mean_linear_local
+
+theorem blockResponseIntegral_isometry_invariant : ResponseInTheExpansion.blockResponseIntegralIsometryInvariantStatement :=
+  ResponseInTheExpansion.BlockResponseIntegralInvariance.blockResponseIntegral_isometry_invariant field_haar_invariant_under_symmetries isometry_preserves_scores
+theorem response_eq_integral_cases : WeightedResponses.responseEqCaseIntegralStatement :=
+  WeightedResponses.responseEqCaseIntegral ⟨coarse_label_measure_by_shapes, config_support_coarse_hull,
+    configuration_weight_measurable, configuration_weights_sum, coarse_hull_is_hull, scored_mass_of_field,
+    edge_score_properties, step_transition_density_bounds⟩ weighted_block_mean_linear_local
+theorem response_isometry_invariant : WeightedResponses.StepResponseIsometryInvariant :=
+  ResponseInTheExpansion.stepResponseIsometryInvariant_holds response_eq_integral_cases blockResponseIntegral_isometry_invariant cold_field_state torus_kernel_image_is_density
+theorem step_response_measurable : WeightedResponses.StepResponseMeasurable :=
+  WeightedResponses.stepResponseMeasurable_of_bondKernelBorel bondKernel_measurable measurable_chart_coord frameCoord_continuousOn_cold coarse_label_measure_by_shapes edge_score_properties
+theorem bond_score_gauge_invariant : ResponseInTheExpansion.BondScoreGaugeInvariantStatement :=
+  ResponseInTheExpansion.bondScoreGaugeInvariant_holds edge_score_properties
+theorem step_response_gauge_invariant : WeightedResponses.StepResponseGaugeInvariant :=
+  ResponseInTheExpansion.stepResponseGaugeInvariant_holds frame_gauge_translation_covariant bond_kernel_gauge_invariant field_haar_invariant_under_symmetries bond_score_gauge_invariant
+theorem response_shape : ResponseInTheExpansion.ResponseShapeStatement :=
+  ResponseInTheExpansion.responseShapeStatement_holds step_response_measurable coldStep_integral_eq_gas_mean step_response_gauge_invariant weighted_block_mean_linear_local hull_state_hot_case coarseWeight_eq_zero_of_factor_eq_zero
+theorem expectations_equivariant : ResponseInTheExpansion.expectationsEquivariantStatement :=
+  ResponseInTheExpansion.expectationsEquivariantStatement_holds chart_gauge_shift_equivariant ColdStepAtMirrorFrames.adjointActionLinearIsometry_holds block_energy_gauge_shift_invariant
+theorem smooth_terms_bounds : ResponseInTheExpansion.smoothTermsBoundsStatement :=
+  ResponseInTheExpansion.smoothTermsBoundsStatement_holds cold_expansion_regular top_family_torus expectations_equivariant
+theorem response_sum_of_terms : ResponseInTheExpansion.sumOfTermsStatement :=
+  ResponseInTheExpansion.sumOfTermsStatement_holds image_of_one_at_block scores_above_frames level_shares_curvature_family cold_expansion_regular
+theorem response_curvature_coeff : ResponseInTheExpansion.responseCurvatureCoeffStatement :=
+  ResponseInTheExpansion.ResponseCoefficient.responseCurvatureCoeff_proof smooth_terms_bounds gasTerm_coldFields
+    (ResponseInTheExpansion.meanOfFamilyAtStepStatement_holds
+       ColdStepAtMirrorFrames.limitFormVanishesOnLinearPotentials_proof top_family_torus)
+    response_sum_of_terms image_of_one_at_block TorusFields.coldNear response_shape
+    response_isometry_invariant level_shares_curvature_family coarse_labels_standard
+    invariantFamily_curvatureForm
+theorem step_remainder_at_frame_field : WeightedResponses.stepRemainderAtFrameFieldStatement :=
+  ResponseInTheExpansion.stepRemainderAtFrameField_holds cold_step_above_frames cold_half_law_isProbabilityMeasure gasTerm_coldFields weights_close_to_block_means weighted_block_mean_linear_local cold_expansion_regular
+end YangMills.Construction.TheStatementsProvedTogether

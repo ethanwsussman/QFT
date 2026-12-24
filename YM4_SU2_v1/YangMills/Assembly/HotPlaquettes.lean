@@ -1,0 +1,6 @@
+import YangMills.Assembly.ChainSampling
+namespace YangMills.Construction.TheStatementsProvedTogether
+theorem simultaneous_hot_plaquettes_rare : ResponseInTheExpansion.simultaneousHotPlaquettesRareStatement :=
+  ResponseInTheExpansion.simultaneousHotPlaquettesRare box_law_state_density flow_functional_integral
+    hull_free_energy_lower_bound functional_le_lump_price level_action_is_cut_action
+end YangMills.Construction.TheStatementsProvedTogether

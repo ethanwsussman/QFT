@@ -1,0 +1,21 @@
+import YangMills.Polymers.Fields.PeriodicGibbsStatesAtASpacingProof
+import YangMills.Response.Fields.PeriodicWilsonTranslations
+import YangMills.Assembly.LatticeSymmetries
+import YangMills.Polymers.Reflection.PeriodicGibbsStatesAreInvariantUnderLinkMirrorsProof
+namespace YangMills.Construction.TheStatementsProvedTogether
+theorem reflection_positivity_unit_mesh : InfiniteLattice.UnitMeshReflectionPositivity.Statement :=
+  TransferOperators.PeriodicGibbsLinkSymmetry.unitMesh
+    LatticeSymmetries.infinite_lattice_basic_structure LatticeSymmetries.infinite_lattice_bond_gauge_basic
+    LatticeSymmetries.gibbs_class_gauge_invariant_compact ReflectionPositivityChain.reflection_positivity_of_local_continuous
+    (InfiniteLattice.MirrorDomination.foldedComparison
+      LatticeSymmetries.infinite_lattice_basic_structure ReflectionPositivityChain.fold_inequality)
+theorem periodic_gibbs_states_at_spacing : InfiniteLattice.PeriodicGibbsAtSpacing.Statement :=
+  InfiniteLattice.PeriodicGibbsAtSpacing.statement_holds reflection_positivity_unit_mesh
+    InfiniteLattice.Dilation.dilatedStateProperties LatticeSymmetries.infinite_lattice_bond_gauge_basic
+    LatticeSymmetries.infinite_lattice_basic_structure
+alias functions_of_link_subsets := FieldsAtSpacing.LinkFunctions.linkFunctionsStatement_holds
+theorem periodicLift_in_window : InfiniteLattice.PeriodicLift.Statement :=
+  InfiniteLattice.PeriodicLift.holds LatticeSymmetries.periodic_fields_at_positive_links
+    TorusLifts.projectionSurjectivity isometries_transport_links_supports_plaquettes
+    LatticeSymmetries.plaquette_energy_indep_basepoint_orientation
+end YangMills.Construction.TheStatementsProvedTogether

@@ -1,0 +1,179 @@
+import YangMills.Continuum.Limits.OsterwalderSchrader
+import YangMills.Continuum.Tests.ClusteringFromTuplesToSchwartzFunctionsProof
+import YangMills.Response.Symmetry.WhatAnOrthogonalMapPreservesProof
+import YangMills.Response.Symmetry.AxialTwoPointCriterionProof
+import YangMills.Moments.RotationInvarianceOfACentredLimitProof
+import YangMills.Response.Symmetry.TwoPointFunctionDecidesRotationInvarianceProof
+import YangMills.Response.Symmetry.PlaneKernelsOfTheFunctionalProof
+import YangMills.Response.Symmetry.ScalarProductsOfBumpVectorsAtRealPointsProof
+import YangMills.Continuum.Tests.ExtensionOfAFormToTheFlatFunctionsProof
+import YangMills.Expansion.ExpectationOfTheObservableInAPeriodicGibbsStateProof
+import YangMills.Moments.Model.WhatALimitInheritsProof
+import YangMills.Continuum.Spectrum.PlateauxOfLimitsOfLatticeStatesProof
+import YangMills.Polymers.Reflection.WhatIsTakenFromOneLatticeProof
+import YangMills.Continuum.Tests.CutoffNearTheComplementOfAnOpenSetProof
+import YangMills.Continuum.Tests.TensorProductAndNumberFactorBoundsProof
+import YangMills.Response.Reflection.MovingTestFunctionsProof
+import YangMills.Polymers.Reflection.ReconstructionOfAFunctionalProof
+import YangMills.Gibbs.Reflection.FivePointInequalityPassesToTheLimitProof
+import YangMills.Gibbs.Fields.StatesReflectionPositiveAtEveryLatticeMirrorProof
+import YangMills.Assembly.ChainSampling
+import YangMills.Moments.Model.TheTopAtTheExpansionProof
+namespace YangMills.Construction.TheStatementsProvedTogether
+theorem representatives_covariant_local : ReflectionPositivity.RepresentativeCovariance.RepresentativesCovariantAndLocal :=
+  ReflectionPositivity.RepresentativeCovariance.representativesCovariantAndLocal_holds
+    isometries_transport_links_supports_plaquettes
+theorem reflection_positive_with_translation : LatticeConventions.ReflectionPositivityWithTranslation :=
+  LatticeConventions.TranslationReflectionProof.reflectionPositivityWithTranslation_holds LatticeSymmetries.lattice_isometry_action_observables LatticeSymmetries.infinite_lattice_local_function_properties
+theorem reconstruction_latticeMirror : LatticeConventions.MirrorReconstruction :=
+  LatticeConventions.MirrorReconstructionProof.mirrorReconstruction_proof LatticeSymmetries.lattice_isometry_action_observables reflection_positive_with_translation
+theorem coordinate_picture_operators : LatticeConventions.CoordinatePictureOperators :=
+  LatticeConventions.CoordinatePictures.coordinatePictureOperators_holds reconstruction_latticeMirror
+    LatticeConventions.MirrorExpansionsProof.statement_holds
+theorem coarse_step_five_point_bound : LatticeConventions.CoarseStepFivePointBound :=
+  LatticeConventions.CoarseStepFivePoint.coarseStepFivePointBound_holds
+    coordinate_picture_operators reconstruction_latticeMirror LatticeConventions.DiagonalPictureExpansion.holds
+    LatticeSymmetries.lattice_isometry_action_observables
+    DiscTwoConstants.discTwoConstantsStatement_holds
+theorem reflectionInvariant_of_reflectionPositive : LatticeConventions.ReflectionPositivityGivesReflectionInvariance.Statement :=
+  LatticeConventions.ReflectionPositivityGivesReflectionInvariance.holds reflection_positive_with_translation
+theorem lattice_isometry_invariant_plaquette_mean : LatticeConventions.LatticeSymmetryInvarianceAndEqualFaceMeans :=
+  LatticeConventions.latticeSymmetryInvarianceAndEqualFaceMeans_holds reflectionInvariant_of_reflectionPositive LatticeSymmetries.lattice_isometry_action_observables
+theorem lattice_state_reflection_positive : LatticeConventions.ReflectionPositiveStates.Statement :=
+  LatticeConventions.ReflectionPositiveStates.statement_holds lattice_isometry_invariant_plaquette_mean
+    coordinate_picture_operators coarse_step_five_point_bound
+theorem lattice_formula_scalar_product : ReflectionPositivity.LatticeScalarProduct.LatticeFormula :=
+  ReflectionPositivity.LatticeScalarProduct.latticeFormula_holds representatives_covariant_local
+theorem five_point_inequality_in_limit : ReflectionPositivity.FivePointLimit.FivePointInequalityInLimit :=
+  ReflectionPositivity.FivePointLimit.fivePointInequalityInLimit_of_latticeFormula lattice_formula_scalar_product lattice_state_reflection_positive
+
+theorem reflectionPositivity_reconstruction : ReflectionPositivity.Reconstruction.ReconstructionTheorem :=
+  ReflectionPositivity.Reconstruction.reconstructionTheorem_proof
+    ReflectionPositivity.MovingTests.moving_tests separatedTuples_basic
+theorem lattice_limit_contraction_bound : ReflectionPositivity.LimitContraction.ContractionBound :=
+  ReflectionPositivity.LimitContraction.contractionBound_holds lattice_formula_scalar_product
+    separatedTuples_basic ReflectionPositivity.MovingTests.moving_tests lattice_state_reflection_positive
+theorem limit_symmetries_reflections : ReflectionPositivity.LimitSymmetries.LimitHasSymmetries :=
+  ReflectionPositivity.LimitSymmetryArgument.limitHasSymmetries ReflectionPositivity.MovingTests.moving_tests representatives_covariant_local lattice_state_reflection_positive separatedTuples_basic
+theorem test_space_tensor_integral_dense : TestSpaces.TestSpaceFacts.Statement :=
+  TestSpaces.TestSpaceFacts.statement_holds TestSpaces.TensorProductBounds.tensorSeminormBounds_holds
+theorem limit_representative_identifications : LimitTheorem.CutoffRepresentatives.IdentificationsHold :=
+  LimitTheorem.CutoffRepresentatives.identificationsHold_of cumulant_moment_relations smeared_observables_bounded
+
+theorem latticeState_limit_plateaux : ReflectionPositivity.LimitPlateaux.LimitPlateauxTheorem :=
+  ReflectionPositivity.LimitPlateaux.limitPlateauxTheorem_holds
+    (LatticeCorrelations.singleLatticeInputs_holds coordinate_picture_operators coarse_step_five_point_bound reflectionInvariant_of_reflectionPositive)
+    representatives_covariant_local
+    ReflectionPositivity.MovingTests.moving_tests
+
+theorem growth_of_power_bound_separated : SeparatedPowerBound.GrowthFromPowerSepBound :=
+  SeparatedPowerBound.growthFromPowerSepBound Grid.flatExtensionClaim_holds test_space_tensor_integral_dense.2.2.1
+alias connected_tuple_laws := TestSpaces.TupleIdentities.connectedTupleLaws
+theorem periodic_gibbs_observable_expectation : InfiniteLattice.PeriodicGibbsObservableExpectation :=
+  InfiniteLattice.PeriodicExpectation.periodicGibbsObservableExpectation_holds
+    periodic_gibbs_reflection_symmetries
+    LatticeSymmetries.smeared_energy_isometry_action
+theorem reconstruction_complements : ReflectionPositivity.ReconstructionComplements.ComplementsTheorem :=
+  ReflectionPositivity.ReconstructionComplements.complementsTheorem_holds reflectionPositivity_reconstruction lattice_limit_contraction_bound five_point_inequality_in_limit limit_symmetries_reflections
+theorem gibbsLimit_inherits_bounds : SystemsWithFiveBounds.GibbsLimitInheritance.InheritanceTheorem :=
+  SystemsWithFiveBounds.GibbsLimitInheritance.inheritanceTheorem_holds cumulant_moment_relations smeared_observables_bounded
+theorem cutoff_representative_centered_product : InfiniteLattice.CutoffRepresentative.CentredProductCalculus :=
+  InfiniteLattice.CutoffRepresentative.centredProductCalculus_holds isometries_transport_links_supports_plaquettes LatticeSymmetries.smeared_energy_isometry_action
+alias moment_multilinearity := EuclideanFunctionals.TensorComponents.momentMultilinearity
+theorem moments_invariant_reduce_timePlane : EuclideanFunctionals.MomentSymmetry.ReductionHolds :=
+  EuclideanFunctionals.MomentSymmetry.reductionHolds moment_multilinearity
+theorem euclidean_moment_bounds_continuous : EuclideanFunctionals.Moments.MomentBoundsTheorem :=
+  EuclideanFunctionals.Moments.momentBoundsTheorem_holds moment_multilinearity
+    EuclideanFunctionals.SharpNormC1.main_holds
+theorem insertionValue_properties : EuclideanFunctionals.InsertionForm.InsertionFormTheorem :=
+  EuclideanFunctionals.InsertionForm.insertionFormTheorem_holds euclidean_moment_bounds_continuous moment_multilinearity moments_invariant_reduce_timePlane
+theorem one_insertion_operator : EuclideanFunctionals.OneInsertionOperator.statement :=
+  EuclideanFunctionals.OneInsertionOperator.statement_holds moments_invariant_reduce_timePlane
+
+alias exists_radial_mollifier_c1 := _root_.YangMills.Construction.EuclideanFunctionals.RadialMollifiers.existAndConvergeC1_holds
+theorem plateVectors_product_formula : YangMills.Construction.EuclideanFunctionals.PlateVectorsProduct.Holds :=
+  EuclideanFunctionals.PlateVectorsProduct.holds_of (EuclideanFunctionals.SmallDiscProduct.holds one_insertion_operator)
+    moments_invariant_reduce_timePlane
+theorem plane_kernel_properties : YangMills.Construction.EuclideanFunctionals.PlaneKernelProps.Holds :=
+  EuclideanFunctionals.PlaneKernelProps.holds_of_cited
+    plateVectors_product_formula
+    (EuclideanFunctionals.PlateSmearing.plateSmearingStatement_of_lemmas
+       exists_radial_mollifier_c1 moment_multilinearity euclidean_moment_bounds_continuous
+       plateVectors_product_formula)
+    exists_radial_mollifier_c1 euclidean_moment_bounds_continuous
+    moments_invariant_reduce_timePlane
+theorem union_tube_kernel_exists : YangMills.Construction.EuclideanFunctionals.UnionKernel.Holds :=
+  EuclideanFunctionals.UnionKernel.holds_of_rules plane_kernel_properties moments_invariant_reduce_timePlane
+theorem entire_angle_function_on_pencil : YangMills.Construction.EuclideanFunctionals.AngleFunctionOnPencil.Holds :=
+  EuclideanFunctionals.AngleFunctionOnPencil.holds plane_kernel_properties union_tube_kernel_exists
+theorem mollifier_inner_at_complex_points :
+    YangMills.Construction.EuclideanFunctionals.MollifierInnerAtComplexPoints.Holds :=
+  EuclideanFunctionals.MollifierInnerAtComplexPoints.holds (EuclideanFunctionals.MollifierInnerAtRealPoints.holds
+       plateVectors_product_formula
+       moments_invariant_reduce_timePlane) ForwardTube.GramArgsInShiftedTubes.holds
+    plateVectors_product_formula
+theorem maxFrequency_sums_rate : YangMills.Construction.EuclideanFunctionals.MaxFrequencyFacts.Holds :=
+  EuclideanFunctionals.MaxFrequencyFacts.holds_of_pencilHarmonics
+    (EuclideanFunctionals.PencilHarmonics.holds entire_angle_function_on_pencil)
+theorem tube_union_harmonics : YangMills.Construction.EuclideanFunctionals.TubeUnionHarmonics.Holds :=
+  EuclideanFunctionals.TubeUnionHarmonicsProof.holds union_tube_kernel_exists maxFrequency_sums_rate
+theorem harmonics_distinct_points : YangMills.Construction.EuclideanFunctionals.DistinctHarmonics.Holds :=
+  EuclideanFunctionals.DistinctHarmonics.holds
+    union_tube_kernel_exists tube_union_harmonics
+    (EuclideanFunctionals.HarmonicRotationCovariance.holds union_tube_kernel_exists tube_union_harmonics)
+    maxFrequency_sums_rate
+theorem top_harmonic_line_positivity :
+    YangMills.Construction.EuclideanFunctionals.TopCoeffLinePositivity.AllPositivity :=
+  EuclideanFunctionals.TopCoeffLinePositivity.allPositivity_holds
+    exists_radial_mollifier_c1 plane_kernel_properties ForwardTube.GramArgsInShiftedTubes.holds
+    mollifier_inner_at_complex_points
+    union_tube_kernel_exists harmonics_distinct_points
+
+theorem top_frequency_law : EuclideanFunctionals.MaxFrequencyLaw.Holds := EuclideanFunctionals.MaxFrequencyLaw.holds_of
+    (EuclideanFunctionals.MaxFrequencyConvex.holds_of harmonics_distinct_points top_harmonic_line_positivity)
+    maxFrequency_sums_rate
+    (EuclideanFunctionals.MaxFrequencyDivisible.holds_of top_harmonic_line_positivity harmonics_distinct_points)
+theorem rotation_invariance_plates_to_separated : EuclideanFunctionals.RotationFromProducts.InvariantOnComplexTuples :=
+  EuclideanFunctionals.RotationPulse.invariantOnComplexTuples
+    (EuclideanFunctionals.HarmonicDensity.holds union_tube_kernel_exists harmonics_distinct_points)
+    (EuclideanFunctionals.TangentialAnalyticity.holds moments_invariant_reduce_timePlane)
+    moment_multilinearity euclidean_moment_bounds_continuous moments_invariant_reduce_timePlane
+theorem invariant_two_point_top_frequency_zero : EuclideanFunctionals.TwoPointTopFrequency.Holds :=
+  EuclideanFunctionals.TwoPointTopFrequency.holds connected_tuple_laws
+    mollifier_inner_at_complex_points plane_kernel_properties plateVectors_product_formula
+    exists_radial_mollifier_c1 moments_invariant_reduce_timePlane moment_multilinearity euclidean_moment_bounds_continuous
+    harmonics_distinct_points union_tube_kernel_exists
+    top_harmonic_line_positivity
+theorem centered_limit_rotation_invariant : LimitSequences.CenteredLimitRotation.Claim :=
+  LimitSequences.CenteredLimitRotation.claim_of_product_bound
+    (LimitSequences.continuousLimitWithConeWitness_holds limit_symmetries_reflections
+       separatedTuples_basic reconstruction_complements)
+    (EuclideanFunctionals.PlateAverages.main insertionValue_properties one_insertion_operator)
+    (EuclideanFunctionals.TwoPointRotationCriterion.productBoundCriterion_holds
+       invariant_two_point_top_frequency_zero top_frequency_law
+       (EuclideanFunctionals.FullOrthogonalInvariance.holds_of_parts moments_invariant_reduce_timePlane
+          rotation_invariance_plates_to_separated))
+theorem schwinger_properties_transfer_schwartz : TestSpaces.SchwingerPropertiesTransfer :=
+  TestSpaces.SchwartzPassage.schwingerPropertiesTransfer_holds
+    (TestSpaces.DensityTransfer.statement_holds test_space_tensor_integral_dense)
+theorem reflection_positive_of_functional_values : ReflectionPositivityFromValues.Statement :=
+  ReflectionPositivityFromValues.statement_holds test_space_tensor_integral_dense
+
+theorem schwartz_clustering : YangMills.Construction.WightmanReconstruction.ClusteringTransfer.Statement :=
+  WightmanReconstruction.ClusteringTransfer.proof
+    test_space_tensor_integral_dense
+    schwinger_properties_transfer_schwartz
+theorem window_limit_inputs : SystemsWithFiveBounds.WindowLimitInputs := ⟨⟨growth_of_power_bound_separated,
+      periodic_gibbs_states_at_spacing, latticeState_limit_plateaux, LatticeSymmetries.infinite_lattice_basic_structure,
+      periodic_gibbs_reflection_symmetries, periodic_gibbs_observable_expectation, limit_symmetries_reflections⟩,
+    gibbsLimit_inherits_bounds, limit_representative_identifications,
+    connected_tuple_laws, centered_limit_rotation_invariant, cutoff_representative_centered_product,
+    TestSpaces.CumulantInversion.cumulantMultilinearInversion,
+    LimitTheorem.ComponentConditions.osFromConditions schwinger_properties_transfer_schwartz
+      reflection_positive_of_functional_values schwartz_clustering⟩
+theorem bounds_on_runs : TotalDensities.HoldsAtAdmissibleParameters TotalDensities.BoundsOnRuns :=
+  TotalDensities.boundsOnRuns response_parameters_admissible exists_coupling_flow_bound
+    cell_observable_between_half_spaces small_torus_copy_inequality
+    cell_function_mean_value_bounds ReflectedCopies.CopySizeSmallRadius.holds
+    cumulant_bounds_of_admissible_constants torus_weak_limit_periodic_gibbs
+end YangMills.Construction.TheStatementsProvedTogether

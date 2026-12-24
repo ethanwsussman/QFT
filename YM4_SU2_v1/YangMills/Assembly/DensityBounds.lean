@@ -1,0 +1,274 @@
+import YangMills.Gibbs.Fields.FactsOfTheBondsConfigurationsAndMotionsAtOneSpacingProof
+import YangMills.Expansion.Bounds.TheFinerExpansionReturnsProof
+import YangMills.Moments.Correlations.JointCumulantThroughMoments
+import YangMills.Response.Contours.MarkAlongAMoveProof
+import YangMills.Polymers.Contours.MarkedIntegralsAreTheGasProof
+import YangMills.Response.Fields.PeriodicGibbsLimits
+import YangMills.Response.Coordinates.LatticeAsAProbabilitySpaceProof
+import YangMills.Polymers.Contours.SharesOfHoledFieldsForgetProofForm
+import YangMills.Response.Contours.TheImageIsAnArrayProof
+import YangMills.Response.Contours.TheImageHasItsNumberProof
+import YangMills.Flow.FreeEnergy.OmGrowsLikeALogarithmProof
+import YangMills.Polymers.Defects.WhatAHoleSavesOnToriProof
+import YangMills.Response.Reflection.FactsOnSeparatedTuplesOfFourSpaceProof
+import YangMills.Response.Reflection.SpaceOfConfigurationsAndPlaquetteEnergiesAtOneCutoffProof
+import YangMills.Response.Observables.MarkedMeansAlongAMoveProof
+import YangMills.Response.Contours.ColumnsOfTheGasProof
+import YangMills.Response.Observables.ScoredPriceBeforeItsLengthProof
+import YangMills.Expansion.Contours.TheHotHalfProof
+import YangMills.ConstantLinks.CellProof
+namespace YangMills.Construction.TheStatementsProvedTogether
+
+alias measurable_chart_coord := StepCosts.chartCoordMeasurable_holds
+theorem polymerActivity_measurable : StepGas.ActivityIsMeasurable :=
+  StepGas.activityIsMeasurable_proof measurable_chart_coord bondKernel_measurable
+theorem logJacobian_bound : ClusterExpansionOfAStep.LogJacobianBound :=
+  ClusterExpansionOfAStep.logJacobianBound_of_gap_kernel TorusLumps.logPartitionGap_logGrowth
+theorem block_density_oscillation_bound : ClusterExpansionOfAStep.BlockDensityOscillationBound :=
+  ClusterExpansionOfAStep.blockDensityOscillationBound_of_expansionBasicBounds TorusLumps.expansionBasicBounds
+theorem measurable_contour_mean : TorusLumps.MeasurableContourMeanStatement := bondKernel_measurable.mean
+theorem measurable_level_share_off_hot : ShareMeasurability.LevelShareOffHotMeasurable :=
+  ShareMeasurability.levelShareOffHotMeasurable isRegular_compl_thickening
+theorem density_split_regular : ClusterExpansionOfAStep.DensitySplitRegular :=
+  ClusterExpansionOfAStep.densitySplitRegular_holds measurable_level_share_off_hot cost_hessian_lower_bound logJacobian_bound measurable_contour_mean block_density_oscillation_bound
+theorem configuration_mass_eq_integral : StepGas.SettingMassEqIntegral :=
+  ClusterExpansionOfAStep.settingMassEqIntegral_of density_split_regular
+theorem level_share_split : ClusterExpansionOfAStep.LevelShareSplits :=
+  ClusterExpansionOfAStep.levelShareSplits_holds Assembled.exists_minimal_block_chain
+alias torusShare_locality := TorusShares.shareLocalityExists_holds
+theorem stepLevels_hole_saving_bound : RenormalizationStepParameters.HoleSavingAtFixedParameters := fun T hT y =>
+  HoleOnTori.holeSavingOnTori level_action_is_cut_action (T.stepParameters y) T.cE hT.L_odd
+    (show 0 ≤ T.coupling by linarith [hT.a_ge]) hT.κ_pos.le hT.cE_pos.le hT.σ_pos hT.hole_one hT.hole_more
+theorem energy_and_frame_bounds : ClusterExpansionOfAStep.EnergyAndFrameBounds :=
+  ClusterExpansionOfAStep.energyAndFrameBounds_holds contour_mean_depends_two_blocks torusShare_locality level_share_split frame_near_cutoff_minimizer stepLevels_hole_saving_bound shares_sum_eq_action isRegular_compl_thickening whole_cell_cost_eq_minimal_action
+theorem holed_field_factor_independent : HoledShares.SharesOfHoledFieldsForget :=
+  HoledShares.sharesOfHoledFieldsForget_of_complementRegular isRegular_compl_thickening
+theorem block_costs_agree : ClusterExpansionOfAStep.BlockCostsAgree :=
+  ClusterExpansionOfAStep.blockCostsAgree_holds holed_field_factor_independent bond_kernel_local
+alias frame_coord_local := FrameLocality.frameCoordLocal_holds
+
+alias polynomial_le_exponential := TorusLumps.polynomialBelowExponential
+alias blockDensities_close := ClusterExpansionOfAStep.blockDensitiesClose
+theorem gradients_close_twoSettings : ClusterExpansionOfAStep.SettingGradientsClose :=
+  ClusterExpansionOfAStep.settingGradientsClose_holds settings_uniformly_convex cost_hessian_lower_bound block_costs_agree blockDensities_close polynomial_le_exponential
+theorem block_interaction_locality : StepSettings.blockInteractionLocalityBound :=
+  ClusterExpansionOfAStep.blockInteractionLocality_of_bounds block_costs_agree gradients_close_twoSettings density_split_regular cost_hessian_lower_bound logJacobian_bound
+theorem convex_segment_of_laws_bound : ClusterExpansionOfAStep.ConvexLawSegmentBound :=
+  ClusterExpansionOfAStep.ConvexLawSegment.convexLawSegmentBound_of_covariance normalizedBallLaw_isProbabilityMeasure
+    (ConvexMeasures.covarianceLocalMeasurableBound_holds
+      (ConvexMeasures.covarianceSupNormBound_of_ballCovarianceBound ball_covariance_bound)
+      cutoff_factor_radial normalizedBallLaw_isProbabilityMeasure)
+theorem shared_marginal_mean_bound : ClusterExpansionOfAStep.SharedMarginalMeanBound :=
+  ClusterExpansionOfAStep.sharedMarginalMeanBound convex_segment_of_laws_bound
+theorem local_means_close_on_box : ClusterExpansionOfAStep.LocalMeansClose :=
+  ClusterExpansionOfAStep.LocalMeans.localMeansClose settings_uniformly_convex gradients_close_twoSettings shared_marginal_mean_bound chart_potential_convex polynomial_le_exponential
+theorem fast_density_locality : ClusterExpansionOfAStep.FastDensityLocality :=
+  ClusterExpansionOfAStep.fastDensityLocality_holds block_interaction_locality blockDensities_close
+    block_density_oscillation_bound local_means_close_on_box block_costs_agree density_split_regular
+    polynomial_le_exponential
+theorem densities_are_local : StepLocality.DensityLocality :=
+  ClusterExpansionOfAStep.densityLocality_holds fast_density_locality frame_coord_local
+
+theorem far_block_density_variation_bound : StepSettings.farBlockDensityVariationBound :=
+  StepSettings.farBlockDensityVariationBound_holds block_density_oscillation_bound logJacobian_bound
+    (StepSettings.totalDensityPieceBound_holds action_smooth_along_motion isRegular_compl_thickening)
+    log_jacobian_potential_term
+theorem nearPotential_le_energy : ClusterExpansionOfAStep.NearPotentialLeEnergy :=
+  ClusterExpansionOfAStep.nearPotentialLeEnergy_of_bounds far_block_density_variation_bound logJacobian_bound TorusLumps.expansionBasicBounds
+theorem density_activity_bound : ClusterExpansionOfAStep.ActivityNearLevelShare :=
+  ClusterExpansionOfAStep.activityNearLevelShare_holds
+    (ClusterExpansionOfAStep.gainMeanLogBound_of_estimates settings_uniformly_convex cost_hessian_lower_bound
+       (ConvexBallLaws.secondMomentBound_holds cutoff_factor_radial)
+       chart_potential_convex log_jacobian_potential_term logJacobian_bound cutoff_factor_radial
+       density_split_regular)
+    energy_and_frame_bounds logJacobian_bound TorusLumps.expansionBasicBounds flat_top_vanishes
+alias sum_activities_eq_logIntegral := ClusterExpansionOfAStep.sumActivitiesEqLogIntegral
+theorem density_sum_near_components_le : StepSettings.DensitySumNearComponentsBound :=
+  ClusterExpansionOfAStep.densitySumNearComponentsBound_of_parts sum_activities_eq_logIntegral
+    density_split_regular far_block_density_variation_bound
+    (ClusterExpansionOfAStep.deepActivity_of_locality fast_density_locality)
+    density_activity_bound
+theorem log_integral_eq_sum_activity : ClusterExpansionOfAStep.LogIntegralEqSumActivity :=
+  ClusterExpansionOfAStep.logIntegralEqSumActivity sum_activities_eq_logIntegral density_split_regular
+theorem insert_class_mass_le : ClusterExpansionOfAStep.InsertClassMassBound :=
+  GasStep.insertClassMassBound_proof log_integral_eq_sum_activity densities_are_local
+    density_sum_near_components_le density_activity_bound energy_and_frame_bounds nearPotential_le_energy
+    ClusterExpansionOfAStep.localIntegralLeBallVolume_holds configuration_mass_eq_integral
+theorem gas_integrand_measurable : WeightedResponses.gasIntegrandMeasurableStatement :=
+  WeightedResponses.gasIntegrandMeasurable_proof gasConfig_isAdmissible measurable_contour_mean
+    measurable_level_share_off_hot
+theorem measurableSet_allowed_states : ClusterExpansionOfAStep.AllowedStatesMeasurable :=
+  ClusterExpansionOfAStep.allowedStatesMeasurable measurable_chart_coord bondKernel_measurable
+
+theorem gas_activity_bounded : ClusterExpansionOfAStep.GasIsActivityBounded :=
+  ClusterExpansionOfAStep.gasIsActivityBounded insert_class_mass_le polymerActivity_measurable
+    measurableSet_allowed_states gasConfig_isAdmissible gas_integrand_measurable configuration_mass_eq_integral
+theorem polymer_gas_columns_small : ClusterExpansionOfAStep.GasColumnsSmall :=
+  ClusterExpansionOfAStep.gasColumnsSmall_proof gas_activity_bounded gasConfig_isAdmissible dobrushin_activity_conditional_laws cluster_sum_le exists_coupling_floor
+    fast_density_locality log_integral_eq_sum_activity configuration_mass_eq_integral
+alias partitionFunction_ratio_bounds := ClusterExpansionOfAStep.partitionRatioBounds
+theorem log_partition_eq_sum_gas_densities : StepGas.LogPartitionEqSumDensities :=
+  ClusterExpansionOfAStep.logPartitionEqSumDensities_of_bounds polymer_gas_columns_small partitionFunction_ratio_bounds
+theorem gasSum_near_block_bound : StepGas.GasSumNearBlockBound :=
+  StepGas.gasSumNearBlockBound_of_clusterSumBound cluster_sum_le
+theorem two_grounds_oscillation_comparison : ResponseInTheExpansion.twoGroundsOscillationComparison :=
+  ResponseInTheExpansion.twoGroundsOscillationComparison_of_parts polymer_gas_columns_small
+    gasConfig_isAdmissible
+    (ClusterExpansionOfAStep.groundsShareInnerGas_of_correspondences measurableSet_allowed_states
+       family_admission frame_coord_local bond_kernel_local)
+    frame_coord_local
+    (ClusterExpansionOfAStep.logMassRatiosClose_of_locality densities_are_local log_integral_eq_sum_activity)
+    configuration_mass_eq_integral gasSum_near_block_bound exists_coupling_floor
+theorem gas_expectations_close_of_agree_near : StepGas.ExpectationsCloseOfGroundsAgreeNear :=
+  GroundComparisonRestriction.expectationsClose_of_oscillation two_grounds_oscillation_comparison
+theorem polymer_gas_density_forgets : ClusterExpansionOfAStep.GasDensityForgets :=
+  ClusterExpansionOfAStep.gasDensityForgets gas_expectations_close_of_agree_near polymer_gas_columns_small partitionFunction_ratio_bounds
+theorem case_integrand_measurable : ClusterExpansionOfAStep.CaseIntegrandMeasurable :=
+  ClusterExpansionOfAStep.caseIntegrandMeasurable_of bondKernel_measurable measurable_chart_coord measurableSet_allowed_states polymerActivity_measurable
+theorem case_factor_product : ClusterExpansionOfAStep.CaseFactorProductStatement :=
+  ClusterExpansionOfAStep.caseFactorProduct ClusterExpansionOfAStep.admissionIffComponentTests_holds
+alias coarse_hull_is_hull := TorusLumps.coarseHullIsHullState_holds
+theorem family_inner_lintegral : ClusterExpansionOfAStep.FamilyInnerLintegral :=
+  ClusterExpansionOfAStep.familyInnerLintegral_proof family_admission case_factor_product
+    (ClusterExpansionOfAStep.familyRecoversState_holds) case_integrand_measurable
+    (StepSettings.potentialFactorization_holds Assembled.exists_minimal_block_chain)
+    (ClusterExpansionOfAStep.FreeChart.haarInChartCoordinates_proof StepCosts.chartCoordMeasurable_holds)
+theorem ground_configuration_cases_families : ClusterExpansionOfAStep.GroundCasesAreFamilies :=
+  ClusterExpansionOfAStep.groundCasesAreFamilies_of_supports TorusLumps.FreeComponentsAreClusterSupports.holds
+theorem ground_mass_eq_polymer_gas_sum : ClusterExpansionOfAStep.CaseMassEqGasMass :=
+  ClusterExpansionOfAStep.caseMassEqGasMass_of_families ground_configuration_cases_families
+    (ClusterExpansionOfAStep.familyCaseSumEqIntegral_holds family_inner_lintegral case_integrand_measurable
+       ClusterExpansionOfAStep.nonzeroCaseBasesAreGroundOffsets_holds)
+theorem configuration_weight_measurable : ClusterExpansionOfAStep.ConfigurationWeightMeasurable :=
+  ClusterExpansionOfAStep.configurationWeight_measurable bondKernel_measurable
+theorem ground_partition : StepSettings.GroundGasPartition :=
+  CoarseGas.groundGasPartition_holds configuration_mass_eq_integral family_admission
+    ground_mass_eq_polymer_gas_sum gas_activity_bounded
+theorem coarse_state_is_gas : StepSettings.coarseStateGasStatement :=
+  CoarseGas.coarseStateGasStatement_holds ground_partition
+theorem markedIntegral_eq_gasPartition : StepGas.MarkedIntegralEqPartitionOfCouplingLe :=
+  ClusterExpansionOfAStep.markedIntegral_eq_partition ground_partition polymer_gas_columns_small
+    bondKernel_measurable
+theorem cold_gas_bounds : StepGas.ColdGasBounds :=
+  StepGas.coldGasBounds_holds markedIntegral_eq_gasPartition coarse_state_is_gas polymer_gas_columns_small polymer_gas_density_forgets
+alias contDiffOn_integral_of_param := ParametricIntegral.contDiffOnIntegralStatement_holds
+alias kernel_perturbation_bounds := KernelVariation.kernelAlongPerturbationBounds_of_iteratedDerivBounded
+alias avoidingPart_nonneg_antitone := ClusterExpansionOfAStep.avoidingPart_nonneg_antitone
+alias log_mark_smooth := TorusLumps.logMarkSmoothness_of_bounds
+theorem marked_smoothness : ClusterExpansionOfAStep.LogMarkedIntegralDerivativesBounded ∧
+    ResponseInTheExpansion.FullyMarkedExpectationAlongPerturbation :=
+  ResponseInTheExpansion.markedSmoothness cold_gas_bounds frameAlongMove_bounds contDiffOn_integral_of_param
+    log_mark_smooth kernel_perturbation_bounds avoidingPart_nonneg_antitone perturb_locally_reparametrized
+    TorusFields.coldNear ColdStepAtMirrorFrames.quaternionCutoffSmoothBounded_holds
+theorem frame_gauge_translation_covariant : StepFrames.FrameCovariance :=
+  StepFrames.frameCovariance_holds isRegular_compl_thickening
+alias bond_kernel_gauge_invariant := TorusLumps.KernelGaugeInvariance.holds
+theorem markedIntegral_invariance : StepInvariance.MarkedIntegralInvariance :=
+  StepInvariance.markedIntegralInvariance frame_gauge_translation_covariant bond_kernel_gauge_invariant isometry_preserves_averagedKernel field_haar_invariant_under_symmetries
+alias landau_kolmogorov_multivariate_at_zero := ColdStepAtMirrorFrames.landauKolmogorovMultivariateAtZero_holds
+theorem hot_part_factorization : ClusterExpansionOfAStep.HotFactorization :=
+  ClusterExpansionOfAStep.hotFactorization_of cold_gas_bounds marked_smoothness.1 markedIntegral_invariance landau_kolmogorov_multivariate_at_zero
+theorem lowTemperatureCoupling_unique : CouplingUniqueness.ColdExpansionCouplingUnique :=
+  CouplingUniqueness.coldExpansionCouplingUnique_of_couplingIsUnique
+    (CouplingUniqueness.couplingIsUnique_holds least_action_plane_field)
+theorem torus_kernel_image_is_density : TorusLumps.KernelImageIsDensity :=
+  TorusLumps.kernelImageIsDensity_holds bondKernel_measurable TorusLumps.expansionBasicBounds field_haar_invariant_under_symmetries bond_kernel_gauge_invariant isometry_preserves_averagedKernel
+theorem cold_image_factors_through_cold_step : StepSettings.ColdImageFactorsThroughColdStep :=
+  ColdImage.coldImage_factors_through_coldStep smallFieldChart_setting_isSmallField cold_expansion_regular weyl_integration_formula_su2
+    coldChart_setting_admissible density_split_regular
+theorem image_carries_number : ClusterExpansionOfAStep.ImageCarriesItsNumber :=
+  ClusterExpansionOfAStep.imageCarriesItsNumber_holds curvatureCoefficient_of_sum_of_four
+    (ClusterExpansionOfAStep.ColdStepDensities.expansionDensityBoundsOfColdStep_holds top_family_torus)
+    cold_expansion_regular hot_part_factorization cold_image_factors_through_cold_step
+    log_integral_eq_sum_activity torus_kernel_image_is_density level_shares_curvature_family
+    block_factor_curvature_form potential_sums_finite
+theorem image_lowTemp_expansion : ImageColdExpansion.ImageHasColdExpansion :=
+  ClusterExpansionOfAStep.imageHasColdExpansion_of image_carries_number TorusLumps.DensityExpansion.coldExpansionOfDensities_holds
+theorem blockStep_pieces_bounds : FamilyNorms.stepPiecesStatement :=
+  StepPieces.stepPiecesStatement_holds blockingDensity_bounds interpolated_birth_bounds step_density_low_order
+    birth_limit_at_fixed_size top_family_torus potential_sums_finite
+    image_carries_number TorusLumps.DensityExpansion.coldExpansionOfDensities_holds
+theorem coarseWeight_eq_zero_of_factor_eq_zero : ClusterExpansionOfAStep.CoarseWeightZeroOfFactorZero :=
+  ClusterExpansionOfAStep.coarseWeight_zero_of_factor_zero ClusterExpansionOfAStep.admissionIffComponentTests_holds case_factor_product
+theorem cold_ground_activity_eq : StepGas.ColdCaseGroundActivityEq := by apply StepGas.coldCaseGroundActivityEq_holds <;> assumption
+theorem hull_state_hot_case : StepGas.HullStateIsHotCase :=
+  HullStates.hullStateIsHotCase_holds ClusterExpansionOfAStep.baseLawIsProduct_holds cold_plaquette_of_small_frame_deviation
+alias settings_eq_of_grounds_eq := StepSettings.settingsAgreeOfGroundsAgree_holds
+alias coarse_label_measure_by_shapes := TorusLumps.coarseLabelMeasureByShapes_holds
+theorem config_support_coarse_hull : ClusterExpansionOfAStep.ConfigurationSupportedOnCoarseHull :=
+  ClusterExpansionOfAStep.configurationSupportedOnCoarseHull_holds coarse_label_measure_by_shapes configuration_weight_measurable
+theorem configuration_weights_sum : ClusterExpansionOfAStep.ConfigurationWeightsSum :=
+  ClusterExpansionOfAStep.configurationWeightsSum_holds torus_kernel_image_is_density bondKernel_measurable
+theorem cold_field_state : StepSettings.coldFieldStateStatement :=
+  ClusterExpansionOfAStep.coldFieldState_holds config_support_coarse_hull configuration_weights_sum torus_kernel_image_is_density
+theorem image_hull_expansion : ImageDensities.ImageHasHullExpansion :=
+  ImageDensities.imageHasHullExpansion_holds coarse_state_is_gas log_integral_eq_sum_activity log_partition_eq_sum_gas_densities polymer_gas_density_forgets markedIntegral_eq_gasPartition densities_are_local cold_image_factors_through_cold_step cold_field_state hull_state_hot_case coarseWeight_eq_zero_of_factor_eq_zero settings_eq_of_grounds_eq shares_sum_eq_action holed_field_factor_independent flat_top_vanishes cold_ground_activity_eq
+theorem coarse_labels_standard : ClusterExpansionOfAStep.CoarseLabelsStandard :=
+  ClusterExpansionOfAStep.coarseLabelsStandard_holds coarse_label_measure_by_shapes
+theorem scored_component_price_bound : ResponseInTheExpansion.scoredComponentPriceBound :=
+  ResponseInTheExpansion.scoredComponentPriceBound_proof coarse_label_measure_by_shapes
+    density_sum_near_components_le nearPotential_le_energy ClusterExpansionOfAStep.localIntegralLeBallVolume_holds
+    energy_and_frame_bounds density_activity_bound log_partition_eq_sum_gas_densities
+    (ClusterExpansionOfAStep.levelShareBounded_of_complementRegular isRegular_compl_thickening)
+    coarse_state_is_gas hull_state_hot_case AttachedUnionFactors.attachedUnionFactorBound_holds
+alias class_exponent_le_step_cost := ClusterExpansionOfAStep.classExponentLePrice_holds
+alias parameterFamily_meets_classSum := ClusterExpansionOfAStep.parameterFamilyMeetsClassSum_holds
+theorem image_hull_expansion_bound : ClusterExpansionOfAStep.ImageHasHullExpansionPrice :=
+  ClusterExpansionOfAStep.imageHasHullExpansionPrice_holds scored_component_price_bound class_exponent_le_step_cost parameterFamily_meets_classSum
+alias frameCoord_continuousOn_cold := StepFrames.continuousOn_frameCoord_of_cold_holds
+theorem coarse_factor_measurable : StepGas.CoarseFactorExpansionMeasurable :=
+  CoarseFactorMeasurability.coarseFactorExpansionMeasurable_holds frameCoord_continuousOn_cold measurable_chart_coord
+
+theorem imageDensity_measurable : ClusterExpansionOfAStep.ImageStateDensityMeasurable :=
+  ClusterExpansionOfAStep.imageStateDensityMeasurable_of_components ground_partition hull_state_hot_case coarse_factor_measurable
+    coarse_label_measure_by_shapes measurable_chart_coord frameCoord_continuousOn_cold bondKernel_measurable
+    measurable_level_share_off_hot density_split_regular
+theorem coarse_weight_measurable : StepGas.CoarseWeightExpansionMeasurable :=
+  CoarseMeasurability.coarseWeightExpansionMeasurable_holds bondKernel_measurable measurable_chart_coord frameCoord_continuousOn_cold coarse_label_measure_by_shapes
+theorem coarseWeight_smooth : StepSettings.coarseWeightSmoothStatement := ClusterExpansionOfAStep.coarseWeight_smooth
+    ClusterExpansionOfAStep.admissionIffComponentTests_holds configuration_weight_measurable frame_coord_local
+    TorusLumps.kernelMassCumulantBound bondKernel_measurable
+theorem image_hull_expansion_regular : ClusterExpansionOfAStep.ImageHasHullExpansionRegularity :=
+  ClusterExpansionOfAStep.imageHasHullExpansionRegularity_holds coarseWeight_smooth coarse_weight_measurable coarse_factor_measurable imageDensity_measurable
+theorem coarse_weight_gauge_invariant : ClusterExpansionOfAStep.CoarseWeightExpansionGaugeInvariant :=
+  ClusterExpansionOfAStep.coarseWeightExpansionGaugeInvariant_holds coarse_labels_standard frame_gauge_translation_covariant bond_kernel_gauge_invariant field_haar_invariant_under_symmetries
+theorem coarse_states_sum : StepSettings.coarseStatesSumStatement :=
+  ClusterExpansionOfAStep.coarseStatesSum config_support_coarse_hull configuration_weights_sum coarse_hull_is_hull
+theorem coarse_states_hull_expansion : ClusterExpansionOfAStep.CoarseStatesFormHullExpansion :=
+  ClusterExpansionOfAStep.coarseStates_formHullExpansion coarse_states_sum coarse_weight_gauge_invariant
+    (ClusterExpansionOfAStep.coarseWeightExpansion_translationInvariant TranslationKernel.translationPreservesBaseKernel frame_gauge_translation_covariant)
+    frame_coord_local BlockLocality.blockDataIsLocal
+theorem expansion_returns_admissible : StepReturn.ExpansionHoldsAtAdmissibleParameters :=
+  StepReturn.expansionReturnsAtAdmissibleParameters_of_parts coarse_states_hull_expansion image_lowTemp_expansion lowTemperatureCoupling_unique coarse_labels_standard torus_kernel_image_is_density image_hull_expansion image_hull_expansion_regular image_hull_expansion_bound
+theorem wilson_weight_expansion : TorusLumps.WilsonWeightHasExpansion :=
+  WilsonExpansion.wilsonWeightHasExpansion WilsonDerivativeBounds.boundedDerivativesOfWilsonAction_holds
+theorem refined_expansion_recovers : FamilyNorms.RefinedExpansionReturns :=
+  FamilyNorms.refinedExpansionReturns_holds blockStep_pieces_bounds expansion_returns_admissible
+    blockingDensity_bounds wilson_weight_expansion
+open RunningCouplingSlope in
+theorem common_one_loop_slope_at_large_sides : ∀ a : ℝ, 1 ≤ a → ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤
+    L → IsAdmissibleParametersAt a L → CommonOneLoopSlopeAt a L := independent_slope
+theorem exists_coupling_flow_bound : CouplingFlow.FlowEstimateExists :=
+  CouplingFlow.flowBoundExists_of_large_sides refined_expansion_recovers
+    (by
+      intro a ha; obtain ⟨L₀, H⟩ := common_one_loop_slope_at_large_sides a ha
+      refine ⟨L₀, fun T hT hTa hL => ?_⟩; obtain ⟨c, _, hav⟩ := H T.side hL ⟨T, hT, hTa, rfl⟩
+      exact ⟨c, hav T hT hTa rfl⟩)
+theorem separatedTuples_basic : SeparatedTuples.BasicFacts.MainFacts :=
+  SeparatedTuples.BasicFacts.mainFacts Tower.OrthogonalMotions.isometryOfSpace_affine
+alias base_choice_exists := TorusLumps.baseChoices_nonempty
+theorem score_product_step_mean : WeightedResponses.ScoreProductStepMean := WeightedResponses.scoreProductStepMean_holds
+    base_choice_exists
+theorem step_transition_density_bounds : WeightedResponses.StepTransitionDensityBounds :=
+  WeightedResponses.stepTransitionDensityBounds_of_bondKernel bondKernel_measurable
+theorem weighted_response_chain_isProbabilityMeasure : WeightedResponses.ChainIsProbabilityLaw :=
+  WeightedResponses.ChainLaw.chainIsProbabilityLaw score_product_step_mean step_transition_density_bounds bondKernel_measurable base_choice_exists
+theorem cutoff_reflection_configuration_plaquette_energy : ReflectionPositivity.CutoffMirrors.FieldSpaceAndFaceEnergies.Statement :=
+  ReflectionPositivity.CutoffMirrors.FieldSpaceAndFaceEnergies.holds card_sites_plaquettes Matrices.ComplexMatrix2.haar_invariance_properties
+alias cumulant_moment_relations := Cumulants.MomentCumulantFormulas.cumulantMomentRelations
+theorem joint_cumulant_moment_expansion : Cumulants.MixedCumulantMomentExpansion := by
+  intro Ω _ μ _ p X hp hX
+  simpa only [Cumulants.MomentCumulantFormulas.finsetMoment_eq_integral] using
+    (cumulant_moment_relations Ω μ p X hX).2.2.2.2.2 hp
+alias cutoff_cover_periodic_lift := InfiniteLattice.CutoffCoverLift.statement_holds
+end YangMills.Construction.TheStatementsProvedTogether
