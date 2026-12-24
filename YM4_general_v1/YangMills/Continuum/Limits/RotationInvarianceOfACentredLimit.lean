@@ -1,0 +1,3 @@
+import YangMills.Response.Correlations.SmallestPartitionsBlocksAndTransportByABijectionProof  import YangMills.Gibbs.Limits.SpaceAsAMetricSpaceTestFunctionsTranslationsReflectionsProof  import YangMills.Continuum.Limits.BoundsAndRotationAtFixedConstants  import YangMills.Continuum.Symmetry.TwoPointFunctionDecidesRotationInvariance
+namespace YangMills.Construction.LimitSequences.CenteredLimitRotation  open EuclideanFunctionals
+theorem actFn_ofOrthogonalMatrix {α : Type*} (Rm : Orthogonal.orthogonalGroupFour) (f : R4 → α) : (EuclidMotion.ofOrthogonalMatrix Rm).actFn f = Orthogonal.orthogonalAct Rm f := funext fun x => by rw [EuclidMotion.actFn, ← map_inv, EuclidMotion.ofOrthogonalMatrix_apply]; rfl
