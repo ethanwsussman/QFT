@@ -1,0 +1,84 @@
+import YangMills.Lattice.GaugeGroup.DeterminantDerivative
+open MeasureTheory Set  open scoped Matrix.Norms.L2Operator Topology  noncomputable section  namespace YangMills.Construction.Matrices
+abbrev ComplexMatrix2 : Type := Matrix (Fin 2) (Fin 2) ℂ
+namespace ComplexMatrix2
+abbrev fullTrace (X : ComplexMatrix2) : ℂ := Matrix.trace X
+abbrev halfTrace (X : ComplexMatrix2) : ℂ := (1 / 2 : ℂ) * fullTrace X
+abbrev operatorNorm (X : ComplexMatrix2) : ℝ := ‖X‖
+abbrev specialUnitary : Submonoid ComplexMatrix2 := Matrix.specialUnitaryGroup (Fin 2) ℂ
+instance : CompleteSpace ComplexMatrix2 := FiniteDimensional.complete ℂ ComplexMatrix2
+instance secondCountableMatrix : SecondCountableTopology ComplexMatrix2 := inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
+instance secondCountableSpecialUnitary : SecondCountableTopology specialUnitary := TopologicalSpace.Subtype.secondCountableTopology _
+theorem quaternion_entries_of_mem_specialUnitary {g : Matrix (Fin 2) (Fin 2) ℂ} (hg : g ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ) : g 1 1 = star (g 0 0) ∧ g 1 0 = -star (g 0 1) := by obtain ⟨hu, hd⟩ := (Matrix.mem_unitaryGroup_iff.1 (Matrix.mem_specialUnitaryGroup_iff.1 hg).1 : g * star g = 1), ((Matrix.mem_specialUnitaryGroup_iff.1 hg).2 : g.det = 1); have hadj : Matrix.adjugate g = star g := left_inv_eq_right_inv (by rw [Matrix.adjugate_mul,hd,one_smul]) hu; obtain ⟨h00, h10⟩ := congrFun (congrFun hadj 0) 0, congrFun (congrFun hadj 1) 0; simp only [Matrix.adjugate_fin_two, Matrix.star_apply] at h00 h10; simp at h00 h10; refine ⟨h00, ?_⟩; rw [← neg_eq_iff_eq_neg]; simpa using h10
+theorem fullTrace_eq_two_re {g : ComplexMatrix2} (hg : g ∈ specialUnitary) : fullTrace g = ((2 * (g 0 0).re : ℝ) : ℂ) := by rw [fullTrace, Matrix.trace_fin_two, (quaternion_entries_of_mem_specialUnitary hg).1, Complex.star_def, Complex.add_conj]
+theorem fullTrace_re_mem_Icc {g : ComplexMatrix2} (hg : g ∈ specialUnitary) : (fullTrace g).re ∈ Icc (-2 : ℝ) 2 := by
+  have h := entry_norm_bound_of_unitary (Matrix.specialUnitaryGroup_le_unitaryGroup hg) 0 0; rw [fullTrace_eq_two_re hg, Complex.ofReal_re]
+  exact abs_le.mp (by rw [abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
+                      exact mul_le_of_le_one_right (by norm_num) ((Complex.abs_re_le_norm _).trans h))
+theorem traceEnergy_mem_Icc {g : ComplexMatrix2} (hg : g ∈ specialUnitary) : 1 - (1 / 2) * (fullTrace g).re ∈ Icc (0 : ℝ) 2 := by obtain ⟨hl, hu⟩ := fullTrace_re_mem_Icc hg; constructor <;> linarith
+section  variable {M : Matrix (Fin 2) (Fin 2) ℂ} (hM : M 1 1 = star (M 0 0) ∧ M 1 0 = -star (M 0 1))  include hM
+theorem det_quaternionMatrix : M.det = ((Complex.normSq (M 0 0) + Complex.normSq (M 0 1) : ℝ) : ℂ) := by obtain ⟨h1, h2⟩ := hM; rw [Matrix.det_fin_two, h1, h2]; simp only [Complex.star_def, Complex.ofReal_add, Complex.normSq_eq_conj_mul_self]; ring
+theorem det_quaternionMatrix_mem_slitPlane (h : M.det ≠ 0) : M.det ∈ Complex.slitPlane := by rw [det_quaternionMatrix hM] at h ⊢; have hnn : 0 ≤ Complex.normSq (M 0 0) + Complex.normSq (M 0 1) := add_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _); exact Complex.ofReal_mem_slitPlane.2 (lt_of_le_of_ne hnn (show Complex.normSq (M 0 0) + Complex.normSq (M 0 1) ≠ 0 from fun h0 => by exact h (by rw [h0]; simp)).symm)
+theorem normalize_quaternionMatrix_mem_specialUnitary (h : M.det ≠ 0) : (M.det ^ (1 / 2 : ℂ))⁻¹ • M ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
+  let D := Complex.normSq (M 0 0) + Complex.normSq (M 0 1)
+  have hD : M.det = (D : ℂ) := det_quaternionMatrix hM
+  have h₀ : 0 ≤ D := add_nonneg (Complex.normSq_nonneg _) (Complex.normSq_nonneg _)
+  have hs : ((Real.sqrt D : ℂ)⁻¹)^2 * M.det = 1 := by rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt h₀, ← hD, inv_mul_cancel₀ h]
+  have hadj : star M = M.adjugate := Matrix.ext (by simp [Fin.forall_fin_two,Matrix.star_apply,Matrix.adjugate_fin_two,hM.1,hM.2])
+  rw [show M.det ^ (1/2:ℂ) = (Real.sqrt D : ℂ) by rw [hD, Real.sqrt_eq_rpow, Complex.ofReal_cpow h₀]; simp]
+  exact Matrix.mem_specialUnitaryGroup_iff.2 ⟨Matrix.mem_unitaryGroup_iff.2 (by rw [star_smul,star_inv₀,Complex.star_def,Complex.conj_ofReal,hadj,Matrix.smul_mul,Matrix.mul_smul,Matrix.mul_adjugate,smul_smul,smul_smul,← sq,hs,one_smul]), by rw [Matrix.det_smul,Fintype.card_fin]; exact hs⟩
+end
+def unitDeterminant : Set ComplexMatrix2 := {X | X.det = 1}
+def hermitianTraceless : Submodule ℝ ComplexMatrix2 where
+  carrier := {A | A = A.conjTranspose ∧ fullTrace A = 0}
+  add_mem' := by rintro A B ⟨hA, tA⟩ ⟨hB, tB⟩; exact ⟨by rw [Matrix.conjTranspose_add, ← hA, ← hB], by simp [fullTrace, Matrix.trace_add, tA, tB]⟩
+  zero_mem' := by simp [fullTrace]
+  smul_mem' := by
+    rintro c A ⟨hA, tA⟩; refine ⟨by rw [Matrix.conjTranspose_smul, ← hA]; simp, ?_⟩
+    · simp only [fullTrace] at tA ⊢; rw [Matrix.trace_smul, tA, smul_zero]
+def traceless : Submodule ℂ ComplexMatrix2 where
+  carrier := {A | fullTrace A = 0}
+  add_mem' := by intro A B tA tB; simp only [mem_ofPred_eq, fullTrace] at tA tB ⊢; rw [Matrix.trace_add, tA, tB, add_zero]
+  zero_mem' := by simp [fullTrace]
+  smul_mem' := by intro c A tA; simp only [mem_ofPred_eq, fullTrace] at tA ⊢; rw [Matrix.trace_smul, tA, smul_zero]
+def conjugateBy (V A : ComplexMatrix2) : ComplexMatrix2 := V * A * V⁻¹
+abbrev matExp (Z : ComplexMatrix2) : ComplexMatrix2 := NormedSpace.exp Z
+theorem inv_matExp (Z : ComplexMatrix2) : (matExp Z)⁻¹ = matExp (-Z) := (Matrix.exp_neg Z).symm
+theorem det_matExp_eq_exp_fullTrace (Z : ComplexMatrix2) : (matExp Z).det = Complex.exp (fullTrace Z) := Determinant.det_exp_eq_exp_trace Z
+instance : ContinuousInv specialUnitary where
+  continuous_inv := (show Continuous fun U : specialUnitary => star (U : ComplexMatrix2) from (Continuous.matrix_conjTranspose continuous_subtype_val)).subtype_mk fun U => (U⁻¹).2
+instance : IsTopologicalGroup specialUnitary where
+instance : MeasurableSpace specialUnitary := borel specialUnitary
+instance : BorelSpace specialUnitary := ⟨rfl⟩
+def haarProb : Measure specialUnitary := Measure.haarMeasure ⊤
+instance : IsProbabilityMeasure haarProb := ⟨Measure.haarMeasure_self⟩
+instance : haarProb.IsHaarMeasure := by unfold haarProb; infer_instance
+instance haarProb_regular : haarProb.Regular := by unfold haarProb; infer_instance
+def haarPi (ι : Type) [Countable ι] : Measure (ι → specialUnitary) := Measure.infinitePi fun _ => haarProb
+instance probPi (I : Type) [Countable I] : IsProbabilityMeasure (haarPi I) := by unfold haarPi; infer_instance
+section Gram  open scoped ComplexOrder
+theorem trace_mul_conjTranspose_eq_ofReal (X : ComplexMatrix2) : Matrix.trace (X * X.conjTranspose) = ((∑ i, ∑ j, Complex.normSq (X i j) : ℝ) : ℂ) := by simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj, Complex.ofReal_sum]
+theorem halfTrace_mul_conjTranspose_eq_ofReal (X : ComplexMatrix2) : halfTrace (X * X.conjTranspose) = (((∑ i, ∑ j, Complex.normSq (X i j)) / 2 : ℝ) : ℂ) := by rw [halfTrace, fullTrace, trace_mul_conjTranspose_eq_ofReal]; push_cast; ring
+theorem re_halfTrace_mul_conjTranspose_nonneg (X : ComplexMatrix2) : 0 ≤ (halfTrace (X * X.conjTranspose)).re := by rw [halfTrace_mul_conjTranspose_eq_ofReal, Complex.ofReal_re]; exact div_nonneg (Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => Complex.normSq_nonneg _) (by norm_num)
+theorem eq_zero_of_re_halfTrace_mul_conjTranspose {X : ComplexMatrix2} (h : (halfTrace (X * X.conjTranspose)).re = 0) : X = 0 := by rw [halfTrace_mul_conjTranspose_eq_ofReal, Complex.ofReal_re] at h; have hz : (∑ i, ∑ j, Complex.normSq (X i j)) = 0 := (div_eq_zero_iff.mp h).resolve_right (by norm_num); exact Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp (by rw [trace_mul_conjTranspose_eq_ofReal, hz, Complex.ofReal_zero])
+end Gram
+def LieElement : Type := hermitianTraceless
+namespace LieElement
+instance : AddCommGroup LieElement := inferInstanceAs (AddCommGroup hermitianTraceless)
+instance : Module ℝ LieElement := inferInstanceAs (Module ℝ hermitianTraceless)
+def toMatrix (Y : LieElement) : ComplexMatrix2 := Subtype.val (p := (· ∈ hermitianTraceless)) Y
+@[instance_reducible]
+def innerProductCore : InnerProductSpace.Core ℝ LieElement where
+  inner A B := (halfTrace (A.toMatrix * B.toMatrix)).re
+  conj_inner_symm A B := by simp only [conj_trivial, halfTrace, fullTrace]; rw [Matrix.trace_mul_comm]
+  re_inner_nonneg A := by simpa only [(show A.toMatrix.conjTranspose = A.toMatrix from A.2.1.symm), RCLike.re_to_real] using re_halfTrace_mul_conjTranspose_nonneg A.toMatrix
+  add_left A B C := by simp only [(show (A + B).toMatrix = A.toMatrix + B.toMatrix from rfl), add_mul, halfTrace, fullTrace, Matrix.trace_add, mul_add, Complex.add_re]
+  smul_left A B c := by simp only [(show (c • A).toMatrix = c • A.toMatrix from rfl), Matrix.smul_mul, halfTrace, fullTrace, Matrix.trace_smul, conj_trivial]; simp [Complex.mul_re]; ring
+  definite A h := by have e : A.toMatrix.conjTranspose = A.toMatrix := A.2.1.symm; exact Subtype.ext (eq_zero_of_re_halfTrace_mul_conjTranspose (show (halfTrace (A.toMatrix * A.toMatrix.conjTranspose)).re = 0 by rwa [e]))
+instance : NormedAddCommGroup LieElement := @InnerProductSpace.Core.toNormedAddCommGroup ℝ LieElement _ _ _ innerProductCore
+instance : InnerProductSpace ℝ LieElement := InnerProductSpace.ofCore innerProductCore.toCore
+instance : FiniteDimensional ℝ LieElement := inferInstanceAs (FiniteDimensional ℝ hermitianTraceless)
+instance : MeasurableSpace LieElement := borel LieElement
+instance : BorelSpace LieElement := ⟨rfl⟩
+end LieElement  end ComplexMatrix2  end YangMills.Construction.Matrices  namespace YangMills.Construction.SpinHarmonics  open YangMills.Construction.Matrices YangMills.Construction.Matrices.ComplexMatrix2
+theorem det_matExp_of_trace_eq_zero {Z : ComplexMatrix2} (hz : fullTrace Z = 0) : (matExp Z).det = 1 := by rw [det_matExp_eq_exp_fullTrace, hz, Complex.exp_zero]
