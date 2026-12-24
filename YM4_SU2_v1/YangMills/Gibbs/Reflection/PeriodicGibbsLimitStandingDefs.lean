@@ -1,0 +1,5 @@
+import YangMills.Gibbs.Chessboard.MirrorGridOrientationsAndReflectionProducts
+import YangMills.Gibbs.Reflection.FormOfAFunctionalOnSeparatedTuples
+namespace YangMills.Construction.ReflectionsAndOneInsertion
+noncomputable abbrev InsertionData : Type := MirrorGridsAllSides.GridSetup
+end YangMills.Construction.ReflectionsAndOneInsertion
