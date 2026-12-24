@@ -1,0 +1,6 @@
+import YangMills.Gibbs.Fields.HypercubicActions
+import YangMills.Gibbs.Fields.PeriodicGibbsStatesAtASpacing
+
+namespace YangMills.Construction.InfiniteLattice.PeriodicGibbsSymmetries
+abbrev Statement := PeriodicGibbsAtSpacing.Statement
+end YangMills.Construction.InfiniteLattice.PeriodicGibbsSymmetries
