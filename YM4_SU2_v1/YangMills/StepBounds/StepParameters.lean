@@ -1,0 +1,29 @@
+import YangMills.Lattice.Coordinates.TwistedMapsAndHessiansUnderIsometriesProof
+import YangMills.Gibbs.Coordinates.CovarianceOfComplexContourVariablesProof
+import YangMills.Response.EverySmallRadiusServesProof
+import YangMills.Lattice.Coordinates.BlockPartitionProof
+import YangMills.Response.KernelOfTheCurlOnABoxProof
+import YangMills.Lattice.Kernel.KernelsAndAbbreviationsInFourDimensions
+import YangMills.Flow.TorusHodgeIdentityProof
+import YangMills.Flow.Coupling.TheCouplingAtADistance
+import YangMills.StepBounds.TheClassesHaveMembersAtEveryScaleProof
+import YangMills.StepBounds.EnergyShares
+import YangMills.Expansion.Towers.ComplexAveragesFormedLevelByLevelProof
+import YangMills.Response.IsometriesAreOrthogonalMotionsProof
+namespace YangMills.Construction.TheStatementsProvedTogether
+theorem hole_saving_bound : YangMills.Construction.HoleBounds.holeSavingStatement :=
+  HoleBounds.holeSavingStatement_proof contour_reinsertion_cost_bound
+    (HoleFilling.holesFilled_holds holes_disjoint_badCells)
+    (HoleSavings.topHotPlaquettesPaid_holds Assembled.lump_chain_coercive)
+    kept_cells_away_from_bad_set badCells_card_le
+theorem step_parameters_exist : YangMills.Construction.ClusterExpansionOfAStep.ParametersCanBeChosen :=
+  ClusterExpansionOfAStep.parametersCanBeChosen_holds Assembled.lump_chain_coercive hole_saving_bound TheStatementsProvedTogether.cold_chain_of_small_coordinates Assembled.exists_admissible_parameters
+alias torus_lattice_coordinate_description := PeriodicLattice.coordinateDescription_holds
+alias torus_block_partition_properties := PeriodicLattice.BlockPartition.properties_hold
+theorem torus_block_paths : YangMills.Construction.PeriodicLattice.BlockPaths.ForAverages :=
+  PeriodicLattice.BlockPaths.statement_holds torus_lattice_coordinate_description
+theorem tower_block_structure : YangMills.Construction.Tower.BlockStructure :=
+  Tower.BlockStructureProof.blockStructure_holds torus_block_partition_properties
+alias bond_or_reverse_positive_exclusive := _root_.YangMills.Construction.PeriodicLattice.levelBondOrientationDichotomy_holds
+alias card_sites_plaquettes := _root_.YangMills.Construction.PeriodicLattice.Counting.siteAndPlaquetteCounts_holds
+end YangMills.Construction.TheStatementsProvedTogether

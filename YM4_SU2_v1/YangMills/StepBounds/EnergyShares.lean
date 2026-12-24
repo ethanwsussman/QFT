@@ -1,0 +1,135 @@
+import YangMills.Polymers.Chains.MinimizationAtColdTops
+import YangMills.Polymers.Chains.CurveOfAChartCoordinateProof
+import YangMills.Polymers.Chains.FormNearItsMainPartProof
+import YangMills.Polymers.Defects.BadCellsPayProof
+import YangMills.Polymers.Defects.OscillationInAFlatBoxProof
+import YangMills.Polymers.Defects.HolesStandOffTheSpotsProof
+import YangMills.Polymers.Defects.OscillationOnAPlaneOfAShellProof
+import YangMills.Polymers.Chains.TurnedChainsOfAColdTopProof
+import YangMills.Polymers.Chains.WeightedEstimateOnTheSliceProof
+import YangMills.Minimizers.Chains.HolomorphicFixedPointProof
+import YangMills.Polymers.Chains.KernelOfTheGaugeDirections
+import YangMills.Response.Frames.AdmissibilityFromChordBounds
+namespace YangMills.Construction.Assembled
+alias blocks_cover_lower_level := _root_.YangMills.Construction.ColdStepAtMirrorFrames.blocksCoverLowerLevel
+alias charted_field_contour_bound := ColdStepAtMirrorFrames.chartedFieldContourBound_holds
+alias exists_minimal_block_chain := _root_.YangMills.Construction.BlockAverages.minimalChainExistence
+alias sum_cellShare_eq_action := ColdStepAtMirrorFrames.sumCellSharesEqAction_holds
+theorem exists_admissible_parameters : ColdStepAtMirrorFrames.AdmissibleParametersExist :=
+  ColdStepAtMirrorFrames.AdmissibleParameters.exists_admissible charted_field_contour_bound sum_cellShare_eq_action
+alias lump_chain_coercive := CoercivityProof.chainCoercivity_holds
+alias blockAverage_patchTransport := BlockAverages.patchTransport
+theorem patch_pairing_local_form : BlockAverages.patchPairingLocalFormStatement :=
+  BlockAverages.patchPairingLocalForm NearlyConstantKernel.eigenvectorNearOne_holds blockAverage_patchTransport
+theorem blockAverage_reference_bounds : BlockAverages.referenceBoundsStatement :=
+  ReferenceBounds.referenceBoundsStatement_proof patch_pairing_local_form FlatPairing.nearlyFlatPairing_holds blockAverage_patchTransport
+alias blockAverage_gauge_covariant := _root_.YangMills.Construction.BlockAverages.gaugeCovarianceStatement_holds
+alias lattice_hardyLittlewoodSobolev := _root_.YangMills.Construction.LatticeFractionalIntegration.hardyLittlewoodSobolev
+theorem exists_quarticGauge_minimizer : LatticeFractionalIntegration.quarticGaugeStatement :=
+  LeastQuarticGauge.quarticGaugeStatement_holds LatticeFractionalIntegration.randomStaircaseHomotopy lattice_hardyLittlewoodSobolev
+alias gaugedChain_lower_bound := BlockAverages.ColdInduction.gaugedChainLowerBound
+theorem blockAverage_weighted_level_gaps : BlockAverages.weightedLevelGapsStatement :=
+  BlockAverages.weightedLevelGapsStatement_holds blockAverage_reference_bounds
+theorem levelGap_near_cell_bound : BlockAverages.levelGapNearCellStatement :=
+  LevelGaps.levelGapNearCell_holds blockAverage_reference_bounds
+theorem top_misfit_near_cell : BlockAverages.topMisfitNearCellStatement :=
+  LevelGaps.topMisfitNearCell_holds blockAverage_reference_bounds
+theorem composite_mean_of_generators : BlockAverages.compositeMeanStatement :=
+  BlockAverages.compositeMeanStatement_holds levelGap_near_cell_bound blockAverage_reference_bounds
+alias regularChain_gaugeDirections := GaugeDirections.regularChainGaugeDirections
+end YangMills.Construction.Assembled
+
+namespace YangMills.Construction.TheStatementsProvedTogether
+theorem cell_kernel_bounds : BlockAverages.cellKernelBoundsStatement := BlockAverages.cellKernelBoundsStatement_holds
+    (LatticeFractionalIntegration.powerWeightKernelStatement_of_hardyLittlewoodSobolev)
+theorem local_gauge_frames : GaugeCurlBound.gaugeFrameBoundsStatement :=
+  GaugeCurlBound.gaugeFrameBounds LatticeFractionalIntegration.randomStaircaseHomotopy
+    (PatchAverage.patchNestedAverage_holds Assembled.blockAverage_reference_bounds)
+    Assembled.blockAverage_reference_bounds
+theorem gauge_map_le_curl : BlockAverages.gaugeMapCurlBoundStatement :=
+  GaugeCurlBound.gaugeMapCurlBound local_gauge_frames cell_kernel_bounds
+theorem gauge_form_le_curl : BlockAverages.gaugeFormCurlBoundStatement :=
+  BlockAverages.gaugeFormCurlBound gauge_map_le_curl
+theorem smallChart_regular : BlockAverages.smallChartIsRegularStatement :=
+  BlockAverages.smallChartIsRegular Assembled.blockAverage_reference_bounds Assembled.levelGap_near_cell_bound
+theorem slice_norm_radius_bound : BlockAverages.sliceNormRadiusBoundStatement :=
+  BlockAverages.sliceNormRadiusBound (BlockAverages.sliceFormCurlBound gauge_form_le_curl)
+theorem complex_chart_bounds : BlockAverages.complexChartBoundsStatement :=
+  ComplexChartEstimates.complexChartBounds_holds Assembled.blockAverage_reference_bounds smallChart_regular
+theorem top_block_average_decay_weight_bound : BlockAverages.topAverageInDecayWeightStatement :=
+  BlockAverages.topAverageInDecayWeight_of_referenceBounds Assembled.blockAverage_reference_bounds
+theorem hessian_near_principalPart : BlockAverages.hessianNearPrincipalStatement :=
+  BlockAverages.hessianNearPrincipal_holds Assembled.blockAverage_reference_bounds complex_chart_bounds
+theorem blockAverage_action_taylor_bound : BlockAverages.actionTaylorBoundStatement :=
+  BlockAverages.actionTaylorBound_of_statements complex_chart_bounds hessian_near_principalPart
+    (BlockAverages.referenceFirstVariationStatement_holds Assembled.blockAverage_reference_bounds smallChart_regular)
+theorem covariantDiff_nearly_flat : BlockAverages.covariantDiffNearlyFlatStatement :=
+  NearlyFlatDifferences.covariantDiffNearlyFlat local_gauge_frames cell_kernel_bounds
+theorem form_slice_decomposition : BlockAverages.sliceDecompositionStatement :=
+  SliceDecomposition.boundedDecomposition gauge_form_le_curl covariantDiff_nearly_flat
+theorem weighted_estimate_on_slice : BlockAverages.weightedSliceEstimateStatement :=
+  BlockAverages.weightedSliceEstimate slice_norm_radius_bound form_slice_decomposition BlockAverages.smoothWeightCurlCommutator BlockAverages.weightAverageCommutator hessian_near_principalPart covariantDiff_nearly_flat
+theorem exists_complex_critical_family : BlockAverages.complexCriticalFamiliesStatement :=
+  ComplexCriticalFamilies.complexCriticalFamiliesStatement_holds
+    (Analytic.holomorphicZeroOfCoerciveFamily_of_fixedPoint Analytic.holomorphicFixedPointProperty_holds) blockAverage_action_taylor_bound
+    (BlockAverages.rotatedTopTaylorBounds complex_chart_bounds top_block_average_decay_weight_bound)
+theorem blockAverage_comparison_of_agreeing_pairs : BlockAverages.agreeingPairsComparisonStatement :=
+  BlockAverages.agreeingPairsComparison complex_chart_bounds blockAverage_action_taylor_bound
+    form_slice_decomposition (BlockAverages.gaugeMapDifferenceNearCellStatement_of gauge_map_le_curl BlockAverages.linearPartLocalBound)
+theorem coldTop_twistedChains : BlockAverages.coldTopTwistedChainsStatement :=
+  ColdTopTwistedChains.coldTopTwistedChainsStatement_holds exists_complex_critical_family
+    (SliceCriticality.sliceCriticalImpliesCritical smallChart_regular
+       Assembled.composite_mean_of_generators local_gauge_frames)
+    (BlockAverages.twistedTopLocalBoundsStatement_holds Assembled.blockAverage_reference_bounds Assembled.levelGap_near_cell_bound Assembled.top_misfit_near_cell) Analytic.cauchyMixedDerivativeDifferenceProperty_holds
+theorem critical_chains : BlockAverages.criticalChainsStatement :=
+  BlockAverages.criticalChains_of_parts weighted_estimate_on_slice
+    coldTop_twistedChains blockAverage_comparison_of_agreeing_pairs
+
+alias contDiff_log_conj_exp := ColdStepAtMirrorFrames.conjugatedExpLogSmooth_holds
+theorem chartCoordinate_expShiftCurve_contDiff : BlockAverages.ExpShiftCurve :=
+  ExpShiftCurves.expShiftCurve_of_conjugatedExpLogSmooth contDiff_log_conj_exp
+theorem top_block_average_curl_bound : BlockAverages.topAverageCurlBoundStatement :=
+  TopAverageCurl.topAverageCurlBoundStatement_holds Assembled.blockAverage_reference_bounds
+theorem rotatedTop_action : BlockAverages.rotatedTopActionStatement :=
+  BlockAverages.RotatedTopAction.rotatedTopActionStatement_holds blockAverage_action_taylor_bound
+    (TopMeanVelocity.topMeanVelocityStatement_holds Assembled.blockAverage_reference_bounds
+      complex_chart_bounds top_block_average_decay_weight_bound)
+theorem cellTerms_small_coordinates_bound : CellTerms.smallCellTermsStatement :=
+  SmallCellTerms.smallCellTerms Assembled.blockAverage_reference_bounds Assembled.top_misfit_near_cell
+private theorem coldMinimization :
+    BlockAverages.minimizerEqCriticalChainChartStatement ∧ BlockAverages.hessianLowerBoundStatement :=
+  BlockAverages.ColdInduction.coldMinimization critical_chains
+    slice_norm_radius_bound rotatedTop_action top_block_average_curl_bound
+    chartCoordinate_expShiftCurve_contDiff Assembled.blockAverage_weighted_level_gaps
+    Assembled.blockAverage_reference_bounds
+    cellTerms_small_coordinates_bound
+    Assembled.lump_chain_coercive
+theorem minimizer_eq_critical_chart : BlockAverages.minimizerEqCriticalChainChartStatement := coldMinimization.1
+theorem cold_chain_of_small_coordinates : ColdStepAtMirrorFrames.ColdChainAtSmallCoordinates :=
+  BlockAverages.coldChainAtSmallCoordinates critical_chains minimizer_eq_critical_chart
+    (BlockAverages.chartLocality Assembled.blockAverage_reference_bounds
+       (BlockAverages.ReferenceChart.referenceChordNearOne Assembled.blockAverage_reference_bounds))
+    (coldMinimization.2) (BlockAverages.localMixedDeriv_holds)
+    BlockAverages.gaugeInvarianceOfShare
+    (CellShare.cellShareIsLocal Assembled.blockAverage_reference_bounds)
+alias isRegular_compl_thickening := LumpContours.complementOfThickenedLumpsRegular
+theorem kept_cells_away_from_bad_set : HoleSavings.KeptCellsAwayFromBad :=
+  HoleSavings.keptCellsAwayFromBad isRegular_compl_thickening
+alias whole_cell_cost_eq_minimal_action := LumpContours.WholeCellCost.wholeCellCost_eq_minimalAction
+theorem badCells_card_le : HoleSavings.BadCellsBound :=
+  HoleSavings.BadCellCount.badCellsBound cold_chain_of_small_coordinates
+    Assembled.lump_chain_coercive
+    whole_cell_cost_eq_minimal_action
+theorem contour_reinsertion_cost_bound : LumpContours.ReinsertionCostEstimate :=
+  LumpContours.reinsertionCostEstimate_proof
+    (BlockAverages.minimalChartSizes critical_chains minimizer_eq_critical_chart)
+    cellTerms_small_coordinates_bound
+    Assembled.gaugedChain_lower_bound whole_cell_cost_eq_minimal_action
+theorem orthant_gauge_glue : ShellOrthant.orthantGaugeGluingStatement :=
+  OrthantGluing.orthantGaugeGluing (ShellSlices.shellSliceOscillation FlatBoxes.flatBoxOscillation)
+theorem holes_disjoint_badCells : HoleFilling.holesAwayFromBadCellsStatement :=
+  HoleFilling.holesAwayFromBadCells HoleFilling.holeFamilyExists (HoleFilling.eachHoleFilled
+       (ShellFilling.shellFillingStatement_holds
+          (ShellOrthant.shellQuarticGauge_holds Assembled.exists_quarticGauge_minimizer orthant_gauge_glue)))
+    Assembled.lump_chain_coercive
+end YangMills.Construction.TheStatementsProvedTogether

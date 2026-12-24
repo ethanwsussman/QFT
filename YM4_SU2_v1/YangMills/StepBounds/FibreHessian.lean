@@ -1,0 +1,5 @@
+import YangMills.StepBounds.GaugeCovariance
+namespace YangMills.Construction.TheStatementsProvedTogether
+theorem fibre_hessian_after_gauge_change : RunningCouplingSlope.FibreHessianAfterGaugeChange :=
+  RunningCouplingSlope.GaugeChangeHessian.fibreHessianAfterGaugeChange_holds plain_average_gauge_covariant tower_action_properties
+end YangMills.Construction.TheStatementsProvedTogether
