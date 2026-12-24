@@ -1,0 +1,8 @@
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma  import Mathlib.Algebra.BigOperators.Ring.Finset  import Mathlib.Algebra.GroupWithZero.Units.Basic  import Mathlib.Basic.Real.Basic
+/-! A weighted observable can be transferred without removing any component. The involution acts on the product of the two original finite spaces. -/  namespace YangMills.GaugeGroups.SimpleModel.RG.StepSetup.PeriodExchange
+theorem weighted_pairs {α ι : Type} [Fintype ι] (A : Finset α) (p : α → ℝ) (F G : α → ι → ℝ) (D : ℝ) : (∑ f ∈ A, p f * ∑ i, (F f i + G f i)) / D = ∑ i, ((∑ f ∈ A, p f * F f i) / D + (∑ f ∈ A, p f * G f i) / D) := by simp only [Finset.mul_sum]; rw [Finset.sum_comm]; simp only [div_eq_mul_inv, Finset.sum_mul, mul_add, add_mul, Finset.sum_add_distrib]
+theorem swap_mean {α β : Type} (A : Finset α) (B : Finset β) (p : α → ℝ) (q : β → ℝ) (F : α → ℝ) (G : β → ℝ) (σ : α × β → α × β) (hs : ∀ x ∈ A ×ˢ B, σ x ∈ A ×ˢ B) (hi : ∀ x ∈ A ×ˢ B, σ (σ x) = x) (hp : ∑ f ∈ A, p f ≠ 0) (hq : ∑ g ∈ B, q g ≠ 0) (hw : ∀ f ∈ A, ∀ g ∈ B, p f * q g = p (σ (f,g)).1 * q (σ (f,g)).2) (he : ∀ f ∈ A, ∀ g ∈ B, F f = G (σ (f,g)).2) : (∑ f ∈ A, p f * F f) / (∑ f ∈ A, p f) = (∑ g ∈ B, q g * G g) / (∑ g ∈ B, q g) := by
+  rw [div_eq_div_iff hp hq,mul_comm _ (∑ f ∈ A, p f),Finset.sum_mul_sum,Finset.sum_mul_sum]
+  simpa only [Finset.sum_product] using (show ∑ x ∈ A ×ˢ B, p x.1 * F x.1 * q x.2 = ∑ x ∈ A ×ˢ B, p x.1 * (q x.2 * G x.2) by
+    refine Finset.sum_bij' (fun x _ => σ x) (fun x _ => σ x) hs hs hi hi fun x hx => ?_; obtain ⟨hf,hg⟩ := Finset.mem_product.mp hx
+    rw [mul_right_comm,hw x.1 hf x.2 hg,he x.1 hf x.2 hg,mul_assoc])

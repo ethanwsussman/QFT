@@ -1,0 +1,13 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics  import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic  import Mathlib.Tactic.Linarith  import Mathlib.Tactic.Ring
+/-! Choose a common coefficient for the absolute bound and the comparison estimate before choosing the torus. -/  namespace YangMills.GaugeGroups.SimpleModel.RG.StepSetup  open Filter MeasureTheory
+theorem exchange_allowance (a b : ℝ) : ∃ D : ℝ, 0 < D ∧ 2*D*a ≤ 1 ∧ 4*D*b ≤ 1 := by
+  let u := 1+2*|a|+4*|b|; have hu : 0 < u := (by unfold u; positivity); refine ⟨1/u,by positivity,?_,?_⟩
+  · rw [mul_div_assoc',div_mul_eq_mul_div,div_le_iff₀ hu]; unfold u; linarith only [le_abs_self a,abs_nonneg b]
+  rw [mul_div_assoc',div_mul_eq_mul_div,div_le_iff₀ hu]; unfold u; linarith only [le_abs_self b,abs_nonneg a]
+theorem exchange_weight {r P x D : ℝ} {l m : ℕ} (hr : 0 < r) (hP : 0 ≤ P) (hm : l/256 ≤ m) (hl : 256 ≤ l) (h : P * x^(4:ℕ) * Real.exp (-(r/2^17*l)) ≤ D) : P * x^(4:ℕ) * Real.exp (-(r/128*m)) ≤ D * Real.exp (-(r/256*m)) := by have hlm : (l:ℝ) ≤ 512*m := (by exact_mod_cast (show l ≤ 512*m by omega)); rw [show -(r/128*(m:ℝ)) = -(r/256*m) + -(r/256*m) by ring,Real.exp_add,← mul_assoc]; apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le; exact le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith only [mul_le_mul_of_nonneg_left hlm hr.le])) (mul_nonneg hP (by positivity))) h
+private theorem unit_mean_abs {g : ℝ → ℝ} {a : ℝ} (h : ∀ t ∈ Set.Icc (0:ℝ) 1, |g t| ≤ a) : |∫ t in (0:ℝ)..1, g t| ≤ a := by rw [← Real.norm_eq_abs]; refine (intervalIntegral.norm_integral_le_of_norm_le_const (C:=a) ?_).trans_eq (by simp); intro t ht; rw [Set.uIoc_of_le zero_le_one] at ht; rw [Real.norm_eq_abs]; exact h t ⟨ht.1.le,ht.2⟩
+theorem current_integral_bound {g : ℝ → ℝ → ℝ} {a : ℝ} (h : ∀ ν ∈ Set.Icc (0:ℝ) 1, ∀ t ∈ Set.Icc (0:ℝ) 1, |g ν t| ≤ a) : |∫ ν in (0:ℝ)..1, ∫ t in (0:ℝ)..1, g ν t| ≤ a := unit_mean_abs fun ν hν => unit_mean_abs (h ν hν)
+theorem current_integral_diff {f g : ℝ → ℝ → ℝ} {a : ℝ} (hf : (∀ ν ∈ Set.Icc (0:ℝ) 1, IntervalIntegrable (f ν) volume 0 1) ∧ IntervalIntegrable (fun ν => ∫ t in (0:ℝ)..1, f ν t) volume 0 1)
+    (hg : (∀ ν ∈ Set.Icc (0:ℝ) 1, IntervalIntegrable (g ν) volume 0 1) ∧ IntervalIntegrable (fun ν => ∫ t in (0:ℝ)..1, g ν t) volume 0 1)
+    (h : ∀ ν ∈ Set.Icc (0:ℝ) 1, ∀ t ∈ Set.Icc (0:ℝ) 1, |f ν t - g ν t| ≤ a) : |(∫ ν in (0:ℝ)..1, ∫ t in (0:ℝ)..1, f ν t) - (∫ ν in (0:ℝ)..1, ∫ t in (0:ℝ)..1, g ν t)| ≤ a := by
+  rw [← intervalIntegral.integral_sub hf.2 hg.2]; exact unit_mean_abs fun ν hν => by rw [← intervalIntegral.integral_sub (hf.1 ν hν) (hg.1 ν hν)]; exact unit_mean_abs (h ν hν)

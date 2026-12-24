@@ -1,0 +1,5 @@
+import Solution.GaugeGroups.FirstStep
+namespace YangMills.Construction.MomentLaw  open TorusFields
+theorem site_constant {n : ℕ} [NeZero n] (f : TorusSite n → ℝ) (h : ∀ z i, f (z + TorusFields.unitStep n i) = f z) (z : TorusSite n) : f z = f 0 := YangMills.GaugeGroups.SimpleModel.Deck.induction (fun x => f x = f 0) rfl (fun x i ih => (h x i).trans ih) z
+end YangMills.Construction.MomentLaw  namespace YangMills.Construction.MomentLaw  open TorusFields
+/-- A periodic gradient has zero sum in each direction. -/ theorem gradient_plus_constant_zero {n : ℕ} [NeZero n] (f : TorusSite n → ℝ) (u : Fin 4 → ℝ) (h : latticeGradient f + (fun b => u b.2) = 0) (i : Fin 4) : u i = 0 := by have hs : ∑ z : TorusSite n, (f (z + TorusFields.unitStep n i) - f z + u i) = 0 := Finset.sum_eq_zero fun z _ => congrFun h (z,i); have ht : ∑ z : TorusSite n, f (z + TorusFields.unitStep n i) = ∑ z, f z := Equiv.sum_comp (Equiv.addRight (TorusFields.unitStep n i)) f; rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ht, sub_self, zero_add, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hs; exact (mul_eq_zero.mp hs).resolve_left (by positivity)
