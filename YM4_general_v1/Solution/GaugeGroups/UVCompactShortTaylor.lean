@@ -1,0 +1,73 @@
+import Solution.GaugeGroups.UVCompactShortCenter  import Solution.GaugeGroups.DeterminantLaw
+/-! Taylor estimates along a free displacement, retaining three external derivatives. The first odd correction need not be computed explicitly in the paired integrand. -/  set_option autoImplicit false  noncomputable section  open Filter Set  open scoped Classical Topology  namespace YangMills.GaugeGroups.SimpleModel.RG.UVShort  open Construction IteratedDerivative LengthJet UVParity  open Laplace.LaplaceAsymptotics.LaplaceMethod (taylor_change taylor_second_order_abs)  variable {E D : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup D] [NormedSpace ℝ D] {A ρ : ℝ}
+private theorem first {f g h : ℝ → ℝ} {L : ℝ} (d : ∀ s ∈ Icc (0:ℝ) 1, HasDerivAt f (g s) s)
+    (e : ∀ s ∈ Icc (0:ℝ) 1, HasDerivAt g (h s) s) (b : ∀ s ∈ Icc (0:ℝ) 1, |h s| ≤ L) :
+    |f 1 - f 0 - g 0| ≤ L := by
+  have hb := taylor_change 1 (fun s => f s + (1-s)*g s) b (fun s hs => by exact ((d s hs).fun_add (((hasDerivAt_id' s).const_sub (1:ℝ)).fun_mul (e s hs))).congr_deriv (by ring)); norm_num [abs_le] at hb; have hL := (abs_nonneg _).trans (b 0 (by simp))
+  rw [abs_le]; constructor <;> linarith only [hb.1,hb.2,hL]
+private theorem third {f g h i j : ℝ → ℝ} {L : ℝ} (d : ∀ s ∈ Icc (0:ℝ) 1, HasDerivAt f (g s) s) (e : ∀ s ∈ Icc (0:ℝ) 1, HasDerivAt g (h s) s) (a : ∀ s ∈ Icc (0:ℝ) 1, HasDerivAt h (i s) s) (c : ∀ s ∈ Icc (0:ℝ) 1, HasDerivAt i (j s) s) (b : ∀ s ∈ Icc (0:ℝ) 1, |j s| ≤ L) : |f 1 - f 0 - g 0 - h 0/2 - i 0/6| ≤ L := by
+  let F (s : ℝ) := 6*f s + 6*(1-s)*g s + 3*(1-s)^2*h s + (1-s)^3*i s
+  have hb := taylor_change 3 F b (fun s hs => by
+    have v := (hasDerivAt_id' s).const_sub (1:ℝ); have h₁ := ((d s hs).const_mul 6).fun_add ((v.const_mul 6).fun_mul (e s hs)); have h₂ := h₁.fun_add (((v.pow 2).const_mul 3).fun_mul (a s hs))
+    exact (h₂.fun_add ((v.pow 3).fun_mul (c s hs))).congr_deriv (by norm_num <;> ring))
+  norm_num [F,abs_le] at hb; have hL := (abs_nonneg _).trans (b 0 (by simp))
+  rw [abs_le]; constructor <;> linarith only [hb.1,hb.2,hL]
+private def vert (G : E → D → ℝ) (j : D) (s : E) (ξ : D) := fderiv ℝ (G s) ξ j
+def Joint (m : ℕ) (G : E → D → ℝ) (ρ A : ℝ) := ∀ η : D, ‖η‖ ≤ ρ → Jet m (Function.uncurry G) (0,η) A
+variable {m : ℕ} {G : E → D → ℝ} {η : D}
+private theorem derivative (hg : Joint (m+1) G ρ A) (hA : 0 ≤ A) (j : D) : Joint m (vert G j) ρ (A*‖j‖) ∧ ∀ η : D, ‖η‖ ≤ ρ → |vert G j 0 η| ≤ A*‖j‖ := by
+  have hh (η : D) (hη : ‖η‖ ≤ ρ) : ContDiffAt ℝ m (Function.uncurry (vert G j)) (0,η) ∧ ∀ i : ℕ, i ≤ m → ‖iteratedFDeriv ℝ i (Function.uncurry (vert G j)) (0,η)‖ ≤ A*‖j‖ := by let F := Function.uncurry G; let L := ContinuousLinearMap.apply ℝ ℝ ((0,j) : E × D); have hd : ContDiffAt ℝ m (fderiv ℝ F) (0,η) := (hg η hη).1.fderiv_right (by simp); have he : Function.uncurry (vert G j) =ᶠ[𝓝 (0,η)] L ∘ fderiv ℝ F := (by filter_upwards [(hg η hη).1.eventually (by simp)] with p hp; have h : HasFDerivAt (fun w : D => (p.1,w)) (ContinuousLinearMap.inr ℝ E D) p.2 := (hasFDerivAt_const p.1 p.2).prodMk (hasFDerivAt_id _); exact congrArg (fun T : D →L[ℝ] ℝ => T j) ((hp.differentiableAt (by simp)).hasFDerivAt.comp p.2 h).fderiv); refine ⟨(L.contDiff.contDiffAt.comp _ hd).congr_of_eventuallyEq he,fun i hi => ?_⟩; rw [(he.iteratedFDeriv ℝ i).self_of_nhds,L.iteratedFDeriv_comp_left hd (i:=i) (by exact_mod_cast hi)]; have hb : ‖iteratedFDeriv ℝ i (fderiv ℝ F) (0,η)‖ ≤ A := (by rw [norm_iteratedFDeriv_fderiv]; exact (hg η hη).2 (i+1) (by omega) (by omega)); refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun v => ?_; let M := iteratedFDeriv ℝ i (fderiv ℝ F) (0,η) v; change ‖M (0,j)‖ ≤ _; refine (M.le_of_opNorm_le (show ‖M‖ ≤ A * ∏ a, ‖v a‖ from ContinuousMultilinearMap.le_of_opNorm_le hb v) _).trans_eq ?_; simp only [Prod.norm_def,norm_zero,max_eq_right (norm_nonneg j)]; ring
+  exact ⟨fun η hη => ⟨(hh η hη).1,fun i _ hi => (hh η hη).2 i hi⟩, fun η hη => by
+      simpa only [norm_iteratedFDeriv_zero,Real.norm_eq_abs,Function.uncurry_apply_pair]
+        using (hh η hη).2 0 (Nat.zero_le _)⟩
+private theorem restrict (hg : Joint m G ρ A) (hm : 3 ≤ m) (hη : ‖η‖ ≤ ρ) : ContDiffAt ℝ 3 (fun s => G s η) 0 := by exact (show ContDiffAt ℝ 3 (Function.uncurry G) (0,η) from (hg η hη).1.of_le (by exact_mod_cast hm)).comp (f:=fun s => (s,η)) 0 (contDiffAt_id.prodMk contDiffAt_const)
+theorem horizontal (hg : Joint m G ρ A) (hm : 3 ≤ m) (hη : ‖η‖ ≤ ρ) (h : |G 0 η| ≤ A) : Bound (fun s => G s η) A := ⟨h,restrict hg hm hη,by
+  intro i hi hi'
+  refine ContinuousMultilinearMap.opNorm_le_bound ((abs_nonneg _).trans h) fun v => ?_
+  let L := ContinuousLinearMap.inl ℝ E D
+  have hs : ContDiffAt ℝ i (Function.uncurry G) (0,η) := (hg η hη).1.of_le (by exact_mod_cast (hi'.trans hm))
+  rw [(show (fun s => G s η) = fun s => Function.uncurry G ((0,η) + L s) by
+    funext s; change G s η = G (0+s) (η+0)
+    rw [zero_add,add_zero]),FieldMoves.iteratedFDeriv_comp_affine_zero L hs]
+  have hL (w : E) : ‖L w‖ = ‖w‖ := by change ‖(w,(0:D))‖ = ‖w‖; rw [Prod.norm_def,norm_zero,max_eq_left (norm_nonneg _)]
+  simpa only [hL] using ContinuousMultilinearMap.le_of_opNorm_le ((hg η hη).2 i hi (hi'.trans hm)) (fun j => L (v j))⟩
+private def slot {i : ℕ} (v : Fin i → E) (G : E → D → ℝ) (η : D) := iteratedFDeriv ℝ i (fun s => G s η) 0 v
+private theorem slot_derivative {i : ℕ} (v : Fin i → E) (e : D) (h : ContDiffAt ℝ (i+1:ℕ) (Function.uncurry G) (0,η)) : DifferentiableAt ℝ (slot v G) η ∧ fderiv ℝ (slot v G) η e = slot v (vert G e) η := by let F := fun p : D × E => G p.2 p.1; have hF : ContDiffAt ℝ (i+1:ℕ) F (η,0) := h.comp (f:=fun p : D × E => (p.2,p.1)) (η,0) (contDiffAt_snd.prodMk contDiffAt_fst); have hs := contDiffAt_iteratedFDeriv_snd_slice derivAlongRulesHold_proof F η 0 v (m:=1) (by rw [Nat.add_comm]; exact hF); exact ⟨hs.differentiableAt (by simp), fderiv_iteratedFDeriv_snd_slice_comm derivAlongRulesHold_proof F η 0 e v hF⟩
+private theorem along (hg : Joint m G ρ A) (hm : 4 ≤ m) (hη : ‖η‖ ≤ ρ) {i : ℕ} (hi : i ≤ 3) (v : Fin i → E) : ∀ t ∈ Icc (0:ℝ) 1, HasDerivAt (fun a : ℝ => slot v G (a • η)) (slot v (vert G η) (t • η)) t := fun t ht => by have ht' : ‖t • η‖ ≤ ρ := (by rw [norm_smul,Real.norm_of_nonneg ht.1]; exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans hη); obtain ⟨hs,hd⟩ := slot_derivative v η ((hg _ ht').1.of_le (by exact_mod_cast (show i+1 ≤ m by omega))); rw [← hd]; exact hs.hasFDerivAt.comp_hasDerivAt t (show HasDerivAt (fun a : ℝ => a • η) η t by simpa using (hasDerivAt_id' t).smul_const η)
+private theorem slot_le (hg : Joint m G ρ A) (hm : 3 ≤ m) (hη : ‖η‖ ≤ ρ) (h : ∀ ξ, ‖ξ‖ ≤ ρ → |G 0 ξ| ≤ A) {i : ℕ} (hi : i ≤ 3) (v : Fin i → E) : ∀ t ∈ Icc (0:ℝ) 1, |slot v G (t • η)| ≤ A * ∏ j, ‖v j‖ := fun t ht => by
+  have ht' : ‖t • η‖ ≤ ρ := (by rw [norm_smul,Real.norm_of_nonneg ht.1]; exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans hη); rw [← Real.norm_eq_abs]; exact ContinuousMultilinearMap.le_of_opNorm_le ((horizontal hg hm ht' (h _ ht')).norm i hi) v
+private theorem gen {f : E → ℝ} (hA : 0 ≤ A) (hf : ContDiffAt ℝ 3 f 0) (h : ∀ i : ℕ, i ≤ 3 → ∀ v : Fin i → E, |iteratedFDeriv ℝ i f 0 v| ≤ A * ∏ j, ‖v j‖) : Bound f A := by
+  refine ⟨by simpa using h 0 (Nat.zero_le _) (fun _ => 0),hf,fun i _ hi => ContinuousMultilinearMap.opNorm_le_bound hA fun v => ?_⟩
+  · rw [Real.norm_eq_abs]; exact h i hi v
+private theorem smooth_slot (hg : Joint m G ρ A) (hm : 3 ≤ m) (hη : ‖η‖ ≤ ρ) (i : ℕ) (hi : i ≤ 3) : ContDiffAt ℝ i (fun s => G s η) 0 := (restrict hg hm hη).of_le (by exact_mod_cast hi)
+theorem linear (hg : Joint 5 G ρ A) (hA : 0 ≤ A) (hη : ‖η‖ ≤ ρ) : Bound (fun s => G s η - G s 0) (A*‖η‖) ∧ Bound (fun s => (G s η - G s 0) + (G s (-η) - G s 0)) (2*A*‖η‖^2) := by
+  have hz : ‖(0:D)‖ ≤ ρ := (by rw [norm_zero]; exact (norm_nonneg _).trans hη); have hdiff (v : D) (hv : ‖v‖ ≤ ρ) : Bound (fun s => G s v - G s 0) (A*‖v‖) ∧ Bound (fun s => G s v - G s 0 - vert G v s 0) (A*‖v‖^2) := by
+    obtain ⟨h₁,h₁'⟩ := derivative hg hA v; obtain ⟨h₂,h₂'⟩ := derivative h₁ (by positivity) v; have hs := (restrict hg (by decide) hv).sub (restrict hg (by decide) hz); constructor
+    · refine gen (by positivity) hs ?_; intro i hi u; rw [fun_iteratedFDeriv_sub_apply (smooth_slot hg (by decide) hv i hi) (smooth_slot hg (by decide) hz i hi),_root_.sub_apply]; simpa only [one_smul,zero_smul,slot,Nat.cast_zero,zero_add,div_one] using taylor_change 0 (fun s : ℝ => slot u G (s • v)) (slot_le h₁ (by decide) hv h₁' hi u) (fun s hs => by simpa using along hg (by decide) hv hi u s hs)
+    refine gen (by positivity) (hs.sub (restrict h₁ (by decide) hz)) ?_; intro i hi u; have hd := smooth_slot hg (by decide) hv i hi; have hz' := smooth_slot hg (by decide) hz i hi; rw [fun_iteratedFDeriv_sub_apply (hd.sub hz') (smooth_slot h₁ (by decide) hz i hi), fun_iteratedFDeriv_sub_apply hd hz',_root_.sub_apply,_root_.sub_apply]; simpa only [slot,one_smul,zero_smul,sq,mul_assoc] using (first (along hg (by decide) hv hi u) (along h₁ (by decide) hv hi u) (slot_le h₂ (by decide) hv h₂' hi u))
+  have hpos := hdiff η hη; have hneg := hdiff (-η) (by rwa [norm_neg]); refine ⟨hpos.1,?_⟩
+  rw [(show (fun s => (G s η - G s 0) + (G s (-η) - G s 0)) = (fun s => G s η - G s 0 - vert G η s 0 + (G s (-η) - G s 0 - vert G (-η) s 0)) by
+    funext s; simp only [vert,map_neg]
+    ring)]
+  exact (hpos.2.add hneg.2).mono (by rw [norm_neg]; exact le_of_eq (by ring))
+private def second (G : E → D → ℝ) (η : D) (s : E) := (1/2:ℝ) • vert (vert G η) η s 0
+private def cubic (G : E → D → ℝ) (η : D) (s : E) := (1/6:ℝ) • vert (vert (vert G η) η) η s 0
+def hess (G : E → D → ℝ) (η : D) (s : E) := (1/2:ℝ) * fderiv ℝ (fderiv ℝ (G s)) 0 η η
+private theorem second_eq (hg : Joint 7 G ρ A) (hρ : 0 ≤ ρ) (η : D) : hess G η =ᶠ[𝓝 0] second G η := by have hs : ContDiffAt ℝ 2 (Function.uncurry G) (0,0) := (hg 0 (by simpa using hρ)).1.of_le (by norm_num); filter_upwards [(show Tendsto (fun s : E => (s,(0:D))) (𝓝 0) (𝓝 (0,0)) from continuousAt_id.prodMk_nhds continuousAt_const).eventually (hs.eventually (by simp))] with s h; have hf : ContDiffAt ℝ 2 (G s) 0 := h.comp (f:=fun w : D => (s,w)) _ (contDiffAt_const.prodMk contDiffAt_id); have hd := ((ContinuousLinearMap.apply ℝ ℝ η).hasFDerivAt.comp (0:D) (LineCalculus.hasFDerivAt_fderiv_of_contDiffAt_two hf)).fderiv; have hh := congrArg (fun L : D →L[ℝ] ℝ => L η) hd.symm; exact congrArg ((1/2:ℝ)*·) hh
+private theorem replace {f g : E → ℝ} (h : Bound f A) (he : g =ᶠ[𝓝 0] f) : Bound g A := by refine ⟨by rw [he.self_of_nhds]; exact h.1,h.2.1.congr_of_eventuallyEq he,?_⟩; intro i hi hi'; rw [(he.iteratedFDeriv ℝ i).self_of_nhds]; exact h.2.2 i hi hi'
+theorem curvature (hg : Joint 7 G ρ A) (hA : 0 ≤ A) (hρ : 0 ≤ ρ) (η : D) : Bound (hess G η) (A*‖η‖^2) := by obtain ⟨hz, ⟨h₁,_⟩⟩ := (show ‖(0:D)‖ ≤ ρ by simpa using hρ), derivative hg hA η; obtain ⟨h₂,h₂'⟩ := derivative h₁ (by positivity) η; apply replace _ (second_eq hg hρ η); apply ((horizontal h₂ (by decide) hz (h₂' _ hz)).scale (1/2)).mono; rw [abs_of_pos (by norm_num : (0:ℝ)<1/2)]; rw [sq,← mul_assoc A]; exact mul_le_of_le_one_left (by positivity) (by norm_num)
+private theorem remainder (hg : Joint 7 G ρ A) (hA : 0 ≤ A) (hs : ∀ᶠ s in 𝓝 0, fderiv ℝ (G s) 0 = 0) (hη : ‖η‖ ≤ ρ) : Bound (fun s => G s η - G s 0 - second G η s) (A*‖η‖^3) ∧ Bound (fun s => G s η - G s 0 - second G η s - cubic G η s) (A*‖η‖^4) := by
+  obtain ⟨hz, ⟨h₁,_⟩⟩ := (show ‖(0:D)‖ ≤ ρ by rw [norm_zero]; exact (norm_nonneg _).trans hη), derivative hg hA η; obtain ⟨h₂,_⟩ := derivative h₁ (by positivity) η; obtain ⟨h₃,h₃'⟩ := derivative h₂ (by positivity) η; obtain ⟨h₄,h₄'⟩ := derivative h₃ (by positivity) η; have hreg : ContDiffAt ℝ 3 (fun s => G s η - G s 0 - second G η s) 0 := ((restrict hg (by decide) hη).sub (restrict hg (by decide) hz)).sub ((restrict h₂ (by decide) hz).const_smul (1/2:ℝ)); have hzero {i : ℕ} (u : Fin i → E) : slot u (vert G η) 0 = 0 := by
+    have he : (fun s => vert G η s 0) =ᶠ[𝓝 0] (fun _ : E => (0:ℝ)) := (by filter_upwards [hs] with s h; simp only [vert,h,_root_.zero_apply]); unfold slot; rw [(he.iteratedFDeriv ℝ i).self_of_nhds]; by_cases hi : i = 0
+    · subst i; simp
+    simp only [iteratedFDeriv_const_of_ne hi,Pi.zero_apply,ContinuousMultilinearMap.zero_apply]
+  have eq {i : ℕ} (hi : i ≤ 3) (u : Fin i → E) : iteratedFDeriv ℝ i (fun s => G s η - G s 0 - second G η s) 0 u = slot u G η - slot u G 0 - slot u (vert (vert G η) η) 0/2 := (by have hd := smooth_slot hg (by decide) hη i hi; have hz' := smooth_slot hg (by decide) hz i hi; have hj := smooth_slot h₂ (by decide) hz i hi; unfold second slot; rw [fun_iteratedFDeriv_sub_apply (hd.sub hz') (hj.const_smul (1/2:ℝ)), fun_iteratedFDeriv_sub_apply hd hz',iteratedFDeriv_const_smul_apply' (a:=(1/2:ℝ)) hj, _root_.sub_apply,_root_.sub_apply,_root_.smul_apply,smul_eq_mul]; ring); constructor
+  · refine gen (by positivity) hreg ?_; intro i hi u; rw [eq hi]; have d := along hg (by decide) hη hi u; have e := along h₁ (by decide) hη hi u; have a := along h₂ (by decide) hη hi u; have b := slot_le h₃ (by decide) hη h₃' hi u; have hh := taylor_second_order_abs d e a b; simp only [zero_smul,one_smul,hzero,abs_le] at hh; have hnn : 0 ≤ A*‖η‖^3 * ∏ j, ‖u j‖ := by positivity
+    rw [abs_le]; constructor <;> linarith only [hh.1,hh.2,hnn]
+  refine gen (by positivity) (hreg.sub ((restrict h₃ (by decide) hz).const_smul (1/6:ℝ))) ?_; intro i hi u; have hj := smooth_slot h₃ (by decide) hz i hi; unfold cubic; rw [fun_iteratedFDeriv_sub_apply (hreg.of_le (by exact_mod_cast hi)) (hj.const_smul (1/6:ℝ)), iteratedFDeriv_const_smul_apply' (a:=(1/6:ℝ)) hj,_root_.sub_apply,_root_.smul_apply, smul_eq_mul,eq hi]; have hb := third (along hg (by decide) hη hi u) (along h₁ (by decide) hη hi u) (along h₂ (by decide) hη hi u) (along h₃ (by decide) hη hi u) (slot_le h₄ (by decide) hη h₄' hi u)
+  simp only [one_smul,zero_smul,hzero,sub_zero] at hb; unfold slot at hb ⊢; convert hb using 1
+  · { congr 1; ring }; · { ring }
+theorem quadratic (hg : Joint 7 G ρ A) (hA : 0 ≤ A) (hs : ∀ᶠ s in 𝓝 0, fderiv ℝ (G s) 0 = 0) (hη : ‖η‖ ≤ ρ) : Bound (fun s => G s η - G s 0 - hess G η s) (A*‖η‖^3) ∧ Bound (fun s => (G s η - G s 0 - hess G η s) + (G s (-η) - G s 0 - hess G (-η) s)) (2*A*‖η‖^4) := by
+  have hpos := remainder hg hA hs hη; have hneg := remainder hg hA hs (η:=-η) (by rwa [norm_neg]); have hρ := (norm_nonneg _).trans hη; have he : ∀ s, cubic G (-η) s = -cubic G η s := (by intro s; unfold cubic vert; simp only [map_neg,fderiv_fun_neg,_root_.neg_apply, smul_neg,neg_neg]); constructor
+  · exact replace hpos.1 (by filter_upwards [second_eq hg hρ η] with s h; rw [h])
+  refine replace ((hpos.2.add hneg.2).mono (by rw [norm_neg]; exact le_of_eq (by ring))) ?_; filter_upwards [second_eq hg hρ η,second_eq hg hρ (-η)] with s h h'; rw [h,h',he]; ring

@@ -1,0 +1,5 @@
+import Solution.GaugeGroups.Cuts.RigidTransport  import YangMills.Polymers.Bounds.ReferenceAtParameters
+/-! Compact version of ClocksOfTwoSides.AddingHeads. Removing a power of Q directly and removing one factor first give two readings on the same pure ladder. Two-point functions detect any difference of the offsets. The comparison of one extra factor only needs one pair of sequences per scale and two-point test. -/  set_option autoImplicit false  open Filter  open scoped Topology  namespace YangMills.Wilson  open GaugeGroups.IndependenceOfTheSide
+/-- A bare scale and a side sequence, with no prescribed rate. -/ def UVAt (M : GaugeModel) (κ : ℝ) (N : ℕ → ℕ) (r : ℝ) (β : ℕ → ℝ) : Prop := Tendsto β atTop atTop ∧ Tendsto (fun i => uvScale M κ (β i) (N i)) atTop (𝓝 r)
+def uvSide (L Q : ℕ) (i : ℕ) := 2 * Q * L ^ i
+/-- A limit for one fixed head. Q = 1 is the pure ladder. -/ def UVHeadLimit (M : GaugeModel) (κ : ℝ) (L Q : ℕ) {n : ℕ} (φ : Fin n → UnitTorus → ℝ) (S : ℝ → ℂ) : Prop := ∀ (r : ℝ) (β : ℕ → ℝ), UVAt M κ (uvSide L Q) r β → Tendsto (fun i => uvValue M φ (β i) (uvSide L Q i)) atTop (𝓝 (S r))

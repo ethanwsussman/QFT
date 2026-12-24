@@ -1,0 +1,4 @@
+import YangMills.GaugeGroups.SkewHermitianExponential  import Solution.WilsonDefinitions
+namespace YangMills.GaugeGroups  open scoped RealInnerProductSpace Matrix  open MeasureTheory
+/-- The underlying closed subgroup of the unitary group. -/ noncomputable def GaugeDatum.closedGroup (D : GaugeDatum) : ClosedSubgroup (Matrix.unitaryGroup (Fin D.d) ℂ) := { toSubgroup := D.G, isClosed' := D.isClosed_G }
+/-- With the trace divisor used by the short project, the two trace observables coincide. The adjoint Casimir does not enter this identity. -/ theorem GaugeDatum.wilson_trace (D : GaugeDatum) [NeZero D.d] (hc : D.c = D.d) (casimir : ℝ) (U V : D.G) : (Wilson.ofMatrixSubgroup D.closedGroup D.dim casimir).normalizedRealTrace (U⁻¹ * V) = ⟪D.toSpace U, D.toSpace V⟫ := by rw [GaugeDatum.inner_def, hc]; exact show (U.val.valᴴ * V.val.val).trace.re / (D.d : ℝ) = (D.d : ℝ)⁻¹ * (U.val.valᴴ * V.val.val).trace.re by rw [div_eq_inv_mul]
