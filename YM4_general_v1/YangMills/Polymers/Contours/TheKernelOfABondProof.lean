@@ -1,0 +1,6 @@
+import YangMills.Minimizers.Chains.NearlyFlatPairingProof  import YangMills.Polymers.Contours.LumpsOnATorus
+noncomputable section  namespace YangMills.Construction.TorusLumps  open BlockAverages  open TorusFields hiding unitStep  open MeasureTheory  open scoped Quaternion  section
+local instance quaternionBorel : MeasurableSpace ℍ[ℝ] := borel _
+local instance quaternionBorelSpace : BorelSpace ℍ[ℝ] := ⟨rfl⟩
+end  open scoped Classical  end YangMills.Construction.TorusLumps  end  section  open scoped Quaternion  open MeasureTheory  namespace YangMills.Construction.TorusLumps  open BlockAverages
+theorem _root_.YangMills.Construction.LinkLaw.gap_nonneg {G : Type} [MeasurableSpace G] [TopologicalSpace G] [CompactSpace G] [OpensMeasurableSpace G] (μ : Measure G) [IsProbabilityMeasure μ] {f : G → ℝ} (hf : Continuous f) {m s : ℝ} (hm : ∀ g, f g ≤ m) (hs : 0 ≤ s) : 0 ≤ LinkLaw.gap μ f m s := by have h := Real.log_le_log (LinkLaw.partition_pos μ f s hf) (show LinkLaw.partition μ f s ≤ Real.exp (s * m) by simpa [LinkLaw.partition] using integral_mono (μ := μ) ((continuous_const.mul hf).rexp.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) (integrable_const (Real.exp (s * m))) (fun g => Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (hm g) hs))); rw [Real.log_exp] at h; exact sub_nonneg.mpr h

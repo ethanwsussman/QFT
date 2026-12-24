@@ -1,0 +1,14 @@
+import YangMills.Foundations.Analysis.RealClamping  import YangMills.Polymers.Defects.CostOnWholeCellsIsTheLeastAction  import YangMills.Polymers.Chains.ChartOnComplexLines  import YangMills.Polymers.Chains.DeletingCells  import YangMills.Polymers.Defects.TopHotPlaquettesPayProof
+section  open scoped Quaternion Classical  namespace YangMills.Construction  namespace Reinsertion  open BlockAverages LumpContours  variable {F : BlockFrame}
+-- Remove the union of the tents around the missing cells. The complement
+-- vanishes up to radius 200, and is already one beyond radius 202.
+theorem sum_bondsOver_eq_sum_cells {M : Type} [AddCommMonoid M] {S B : Finset F.Cell} {j : ℕ} (f : F.Site j × Fin 4 → M) : ∑ b ∈ bondsOver S B j, f b = ∑ v ∈ B, ∑ b ∈ bondsOver S {v} j, f b := by simp only [bondsOver, Finset.mem_singleton]; exact (Finset.sum_fiberwise_eq_sum_filter (innerBonds S j) B (fun b => enclosingCell b.1) f).symm
+theorem sum_plaquettesOver_eq_sum_cells {M : Type} [AddCommMonoid M] {S B : Finset F.Cell} {j : ℕ} (f : F.Site j × Fin 4 × Fin 4 → M) : ∑ p ∈ plaquettesOver S B j, f p = ∑ v ∈ B, ∑ p ∈ plaquettesOver S {v} j, f p := by simp only [plaquettesOver, Finset.mem_singleton]; exact (Finset.sum_fiberwise_eq_sum_filter (innerPlaquettes S j) B (fun p => enclosingCell p.1) f).symm
+-- Cutting off at a vertex leaves its entire incident plaquette inside the
+-- original domain. The same support calculation works at either cutoff radius.
+-- Small
+end Reinsertion  end YangMills.Construction  section  variable {F : YangMills.Construction.BlockAverages.BlockFrame}  namespace YangMills.Construction.BlockAverages.ColdInduction  open ColdFieldSecondVariation  variable {L : ℕ} {t : ℝ}
+lemma vertex_of_regular {F : BlockFrame} {S : Finset F.Cell} (h : IsOrthantRegular S 1024) : Vertex S := Trimming.vertex_step S S h (Finset.Subset.refl _) (fun _ _ _ hy _ => hy)
+end YangMills.Construction.BlockAverages.ColdInduction  namespace YangMills.Construction.BlockAverages.ColdTopSecondVariation  end YangMills.Construction.BlockAverages.ColdTopSecondVariation  namespace YangMills.Construction.BlockAverages.ColdFieldSecondVariation  end YangMills.Construction.BlockAverages.ColdFieldSecondVariation  namespace YangMills.Construction.BlockAverages.ColdInduction  end YangMills.Construction.BlockAverages.ColdInduction  namespace YangMills.Construction.BlockAverages.ColdFieldSecondVariation  open ColdInduction  variable {L t : ℕ} {side : Fin 4 → ℕ}
+theorem sub_le_of_weaker_constants {ca ca' C C' σ A B D : ℝ} (h1 : ca' ≤ ca) (h2 : C ≤ C') (hσ : 0 ≤ σ) (hA : 0 ≤ A) (hB : 0 ≤ B) (h : ca * A - C * σ * B ≤ D) : ca' * A - C' * σ * B ≤ D := by exact (sub_le_sub (mul_le_mul_of_nonneg_right h1 hA) (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2 hσ) hB)).trans h
+end YangMills.Construction.BlockAverages.ColdFieldSecondVariation  namespace YangMills.Construction  end YangMills.Construction  namespace YangMills.Construction.BlockAverages.ColdInduction
