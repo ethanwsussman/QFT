@@ -1,5 +1,5 @@
 name = "YangMillsMinimalFull"
-defaultTargets = ["Solution", "Challenge252"]
+defaultTargets = ["Solution", "Challenge"]
 # The existing proof uses Lean’s traditional imports alongside Mathlib modules.
 allowNonModules = true
 
@@ -18,4 +18,4 @@ name = "Solution"
 globs = ["Solution.+"]
 
 [[lean_lib]]
-name = "Challenge252"
+name = "Challenge"
