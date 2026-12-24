@@ -1,0 +1,5 @@
+import YangMills.Expansion.Coupling.DensityOfTheStepIsLocalProof  import YangMills.Flow.Coupling.PlainStepOnTheFormsProof  import YangMills.StepBounds.TowerAction
+namespace YangMills.Construction.TheStatementsProvedTogether
+theorem chart_energy_deriv_bounds : ColdStepAtMirrorFrames.ChartEnergyDerivBounds := ColdStepAtMirrorFrames.chartEnergyDerivBounds_of_kernelBound chartEnergy_kernel_bound
+alias potential_sums_finite := TorusLumps.PotentialSums.potentialSumsFinite
+theorem normalized_mean_deriv_at_one : RunningCouplingSlope.NormalizedMeanAtOne := RunningCouplingSlope.NormalizedMeanAtOneProof.normalizedMeanAtOne torus_block_paths

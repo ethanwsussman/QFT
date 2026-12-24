@@ -1,0 +1,5 @@
+import YangMills.Response.Frames.ChartVariationOnABond  import YangMills.Polymers.Bounds.ReferenceAtParameters  import YangMills.Response.Observables.ImageOfAResponse  import YangMills.Response.Frames.AdmissibilityFromChordBounds  import YangMills.Polymers.Contours.GradientsOfTwoSettingsProof  import YangMills.Polymers.Contours.FactorsAtACaseProof  import YangMills.Response.Contours.ColdIntegralIsTheMarkedIntegralOfAllBlocksProof  import YangMills.Response.Observables.SubtractingACurvatureFamily
+namespace YangMills.Construction.WeightedResponses  open MeasureTheory StepSettings
+theorem weightLipschitz_succ {L t m : ℕ} (hL : 0 < L) (h : PlaquetteWeight m) : weightLipschitz L (t + 1) h = (L : ℝ) * weightLipschitz L t h := by have hL' : (0 : ℝ) < L := (by exact_mod_cast hL); unfold weightLipschitz; rw [Real.mul_iSup_of_nonneg hL'.le]; refine congrArg _ (funext fun pp => ?_); rw [(show barycentreDist L (t + 1) pp.1.1 pp.2.1 = barycentreDist L t pp.1.1 pp.2.1 / L by unfold barycentreDist; rw [pow_succ]; field_simp), div_div_eq_mul_div]; ring
+end YangMills.Construction.WeightedResponses  namespace YangMills.Construction.WeightedResponses
+-- Zero
