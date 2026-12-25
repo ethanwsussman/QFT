@@ -1,0 +1,9 @@
+import Solution.Polymers.Chains.MinimizationAtColdTops  import Solution.Polymers.Chains.SecondDifferenceOfTheTotal  import Solution.Polymers.Defects.OscillationInAFlatBoxProof  import Solution.Polymers.Defects.HolesStandOffTheSpotsProof  import Solution.Polymers.Defects.OscillationOnAPlaneOfAShellProof  import Solution.Lattice.Analysis.MontelSeveralVariablesProof  import Solution.Polymers.Chains.KernelsOnCellsProof  import Solution.Response.Frames.AdmissibilityFromChordBounds  set_option autoImplicit false
+namespace YangMills.Construction.Assembled
+alias blocks_cover_lower_level := _root_.YangMills.Construction.ColdStepAtMirrorFrames.blocksCoverLowerLevel
+alias charted_field_contour_bound := ColdStepAtMirrorFrames.chartedFieldContourBound_holds
+alias exists_minimal_block_chain := _root_.YangMills.Construction.BlockAverages.minimalChainExistence
+alias sum_cellShare_eq_action := ColdStepAtMirrorFrames.sumCellSharesEqAction_holds
+theorem exists_admissible_parameters : ColdStepAtMirrorFrames.AdmissibleParametersExist := ColdStepAtMirrorFrames.AdmissibleParameters.exists_admissible charted_field_contour_bound sum_cellShare_eq_action
+alias lump_chain_coercive := CoercivityProof.chainCoercivity_holds
+alias blockAverage_gauge_covariant := _root_.YangMills.Construction.BlockAverages.gaugeCovarianceStatement_holds

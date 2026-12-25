@@ -1,0 +1,8 @@
+import Solution.Lattice.Coordinates.TwistedMapsAndHessiansUnderIsometriesProof  import Solution.Gibbs.LinearMapsCompositesAndCoordinatesOfRealAnalyticMapsProof  import Solution.Gibbs.Coordinates.ElementaryBoundsOfOneStepProof  import Solution.Response.Coordinates.CountingSitesBondsPlaquettes  import Solution.Response.Observables.CardinalityOfTorusBalls  import Solution.Minimizers.Chains.RegularityInSmallCoordinates  import Solution.Polymers.Contours.ClassesOfTheGas  import Solution.Polymers.Defects.CostOnWholeCellsIsTheLeastAction
+import Solution.Lattice.Kernel.HeatKernelsAndTheGreensFunctions  import Solution.Flow.Coupling.TheCouplingAtADistance  import Solution.Moments.FixedReferenceBump  import Solution.StepBounds.EnergyShares  import Solution.Flow.Coupling.ColourCoordinatesOfATowerProof  import Solution.Response.IsometriesAreOrthogonalMotionsProof  set_option autoImplicit false
+namespace YangMills.Construction.TheStatementsProvedTogether
+alias torus_lattice_coordinate_description := PeriodicLattice.coordinateDescription_holds
+alias torus_block_partition_properties := PeriodicLattice.BlockPartition.properties_hold
+theorem torus_block_paths : YangMills.Construction.PeriodicLattice.BlockPaths.ForAverages := PeriodicLattice.BlockPaths.statement_holds torus_lattice_coordinate_description
+theorem tower_block_structure : YangMills.Construction.Tower.BlockStructure := Tower.BlockStructureProof.blockStructure_holds torus_block_partition_properties
+alias bond_or_reverse_positive_exclusive := _root_.YangMills.Construction.PeriodicLattice.levelBondOrientationDichotomy_holds

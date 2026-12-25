@@ -1,4 +1,4 @@
-import YangMills.ChallengeDefinitions
+import Solution.ChallengeDefinitions
 noncomputable section
 open MeasureTheory Set
 namespace YangMills.Wilson

@@ -1,4 +1,4 @@
-import YangMills.GaugeGroups.SkewHermitianExponential  import YangMills.GaugeGroups.GaugeGroup.Carrier
+import Solution.GaugeGroups.SkewHermitianExponential  import Solution.GaugeGroups.GaugeGroup.Carrier
 open scoped Matrix RealInnerProductSpace  noncomputable section  namespace YangMills.GaugeGroups  namespace GaugeGroup  variable [GaugeGroup]
 private def trace (A : Mat) : ℂ := Matrix.trace (normalizedDatum.toMatrix A)
 private theorem trace_add (A B : Mat) : trace (A + B) = trace A + trace B := Matrix.trace_add _ _

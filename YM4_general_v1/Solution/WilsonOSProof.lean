@@ -1,4 +1,4 @@
-import Solution.WilsonDefinitions  import YangMills.Continuum.Tests.ClusteringFromTuplesToSchwartzFunctionsProof  import YangMills.Response.Model.TheoremOverASystemWithFiveBounds
+import Solution.WilsonDefinitions  import Solution.Continuum.Tests.ClusteringFromTuplesToSchwartzFunctionsProof  import Solution.Response.Model.TheoremOverASystemWithFiveBounds
 open scoped ContDiff ENNReal ComplexConjugate  namespace YangMills.WilsonOS  open Construction ConfigSpace
 private theorem seminorm_eq {n : ℕ} (k : ℕ) (f : Test n) : seminorm k f = TestSpaces.weightedSeminorm k f := by unfold seminorm TestSpaces.weightedSeminorm TestSpaces.tupleNorm; congr 1; funext x; rw [Real.sq_sqrt (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)]; rfl
 private theorem flat_mem {n : ℕ} {f : Test n} (h : Flat f) : f ∈ TestSpaces.flatSchwartzSet n := by exact ⟨⟨h.1, fun k hk => (by rw [← seminorm_eq]; exact h.2.1 k hk)⟩, fun α x hx => h.2.2 x hx α⟩

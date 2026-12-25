@@ -1,4 +1,4 @@
-import Solution.GaugeGroups.ColourAlgebra  import Solution.GaugeGroups.CriticalGraph
+import Solution.GaugeGroups.ColourAlgebra  import Solution.Geometry.Hessians.CriticalGraph
 noncomputable section  namespace YangMills.GaugeGroups  open scoped RealInnerProductSpace Matrix  open ColourJet  namespace GaugeGroup  variable [GaugeGroup]
 def ad (X : Mat) : Mat →ₗ[ℝ] Mat where
   toFun Y := X * Y - Y * X

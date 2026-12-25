@@ -1,0 +1,24 @@
+import Solution.GaugeGroups.SU2.QuaternionRealization  import Solution.Variations.OneColour
+section  open scoped RealInnerProductSpace Quaternion  noncomputable section  namespace YangMills.GaugeGroups.SpecialUnitaryTwo  open GaugeGroup Construction BlockAverages Filter
+theorem quaternionMatrix_mem_lieAlgebra {x : ℍ[ℝ]} (hx : x ∈ imaginaryQuaternions) : quaternionMatrix x ∈ lieAlgebra := by apply mem_lieAlgebra_iff.mpr; intro t; rw [← map_smul,exp_quaternionMatrix]; exact quaternionMatrix_mem_G (expUnit (t • (⟨x,hx⟩ : imaginaryQuaternions)))
+/-- Closedness of the quaternion subspace lets us differentiate the one-parameter subgroup without choosing logarithm coordinates. -/ theorem exists_quaternionMatrix_eq {X : Mat} (hX : X ∈ lieAlgebra) : ∃ x ∈ imaginaryQuaternions, quaternionMatrix x = X := by let R := LinearMap.range quaternionIsometry.toLinearMap; have hr (t : ℝ) : NormedSpace.exp (t • X) ∈ R := ⟨_,(coe_eq_quaternionMatrix ⟨_,mem_lieAlgebra_iff.mp hX t⟩).symm⟩; have ht := (OneColour.hasJet_exp_smul X).hasDerivAt.tendsto_slope_zero; have hx : X ∈ R := R.isClosed_of_finiteDimensional.mem_of_tendsto ht (Eventually.of_forall fun t => R.smul_mem _ (R.sub_mem (hr _) (hr _))); obtain ⟨x,h⟩ := hx; change quaternionMatrix x = X at h; subst X; have hs : star x = -x := quaternionMatrix_injective (by rw [map_star,map_neg,star_eq_neg_of_mem_lieAlgebra hX]); refine ⟨x,?_,rfl⟩; have hy := congrArg (fun x : ℍ[ℝ] => x.re) hs; change x.re = 0; simp only [Quaternion.re_star,Quaternion.re_neg] at hy; linarith
+def imaginaryToLieAlgebra : imaginaryQuaternions →ₗᵢ[ℝ] lieAlgebra where
+  toFun x := ⟨quaternionMatrix x, quaternionMatrix_mem_lieAlgebra x.2⟩
+  map_add' x y := Subtype.ext (map_add quaternionIsometry (x : ℍ[ℝ]) y)
+  map_smul' r x := Subtype.ext (map_smul quaternionIsometry r (x : ℍ[ℝ]))
+  norm_map' x := norm_quaternionMatrix x
+theorem imaginaryToLieAlgebra_surjective : Function.Surjective imaginaryToLieAlgebra := by rintro ⟨X, hX⟩; obtain ⟨x, hx, rfl⟩ := exists_quaternionMatrix_eq hX; exact ⟨⟨x, hx⟩, rfl⟩
+def imaginaryEquivLieAlgebra : imaginaryQuaternions ≃ₗᵢ[ℝ] lieAlgebra := LinearIsometryEquiv.ofSurjective imaginaryToLieAlgebra imaginaryToLieAlgebra_surjective
+@[simp] theorem coe_imaginaryEquivLieAlgebra (x : imaginaryQuaternions) : (imaginaryEquivLieAlgebra x : Mat) = quaternionMatrix x := rfl
+theorem dim_eq_three : dim = 3 := by have h := (ColdStepAtMirrorFrames.bondImaginaryIsometry.trans imaginaryEquivLieAlgebra).toLinearEquiv.finrank_eq; rw [finrank_euclideanSpace_fin] at h; exact h.symm
+end YangMills.GaugeGroups.SpecialUnitaryTwo  end  namespace YangMills.GaugeGroups.SpecialUnitaryTwo  open GaugeGroup Construction
+theorem square_lie {X : Mat} (h : X ∈ lieAlgebra) : X * X = -(‖X‖^2 : ℝ) • (1 : Mat) := by obtain ⟨x,_,rfl⟩ := exists_quaternionMatrix_eq h; have hx := star_quaternionMatrix_mul_self x; rw [star_eq_neg_of_mem_lieAlgebra h,neg_mul] at hx; rw [norm_quaternionMatrix,neg_smul]; exact neg_eq_iff_eq_neg.mp hx
+theorem double_bracket {X Y : Mat} (hx : X ∈ lieAlgebra) (hy : Y ∈ lieAlgebra) : ⁅X, ⁅X,Y⁆⁆ = (4 : ℝ) • (⟪X,Y⟫ • X - ‖X‖^2 • Y) := by have h' := congrArg (fun A : Mat => X * A) (show X * Y + Y * X = -(2 * ⟪X,Y⟫) • (1 : Mat) by have he := square_lie (lieAlgebra.add_mem hx hy); rw [add_mul,mul_add,mul_add,square_lie hx,square_lie hy,norm_add_sq_real] at he; linear_combination (norm := module) he); change X * (X * Y + Y * X) = X * (-(2 * ⟪X,Y⟫) • (1 : Mat)) at h'; rw [mul_add,← mul_assoc,square_lie hx,smul_mul_assoc,one_mul,mul_smul_comm,mul_one] at h'; rw [Ring.lie_def,Ring.lie_def,mul_sub,sub_mul,← mul_assoc,mul_assoc Y X X, mul_assoc X Y X,square_lie hx,smul_mul_assoc,mul_smul_comm,mul_one,one_mul]; linear_combination (norm := module) -h' - h'
+theorem simple : normalizedDatum.IsSimple := by
+  change (∃ X ∈ normalizedDatum.traceLieAlgebra, ∃ Y ∈ normalizedDatum.traceLieAlgebra, ⁅X,Y⁆ ≠ 0) ∧ ∀ I, normalizedDatum.IsLieIdeal I → I = ⊥ ∨ I = normalizedDatum.traceLieAlgebra
+  constructor
+  · let x : ℍ[ℝ] := ⟨0,1,0,0⟩; let y : ℍ[ℝ] := ⟨0,0,1,0⟩; refine ⟨quaternionMatrix x,quaternionMatrix_mem_lieAlgebra (x:=x) rfl, quaternionMatrix y,quaternionMatrix_mem_lieAlgebra (x:=y) rfl,?_⟩; rw [Ring.lie_def,← map_mul,← map_mul,← map_sub]; intro h; have hz := congrArg (fun z : ℍ[ℝ] => z.imK) (quaternionMatrix_injective (h.trans (map_zero quaternionMatrix).symm)); norm_num [x,y] at hz
+  intro I hI
+  open Classical in refine if h : I = ⊥ then Or.inl h else ?_
+  right; obtain ⟨Y,hy,hY⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h
+  refine le_antisymm hI.1 fun X hx => ?_; have hh : ⁅Y,⁅Y,X⁆⁆ ∈ I := (by rw [show ⁅Y,X⁆ = -⁅X,Y⁆ by rw [Ring.lie_def,Ring.lie_def,neg_sub]]; exact hI.2 _ (hI.1 hy) _ (I.neg_mem (hI.2 _ hx _ hy))); rw [double_bracket (hI.1 hy) hx] at hh; have hu := I.sub_mem (I.smul_mem ⟪Y,X⟫ hy) ((I.smul_mem_iff (by norm_num : (4:ℝ) ≠ 0)).mp hh); rw [sub_sub_cancel] at hu; exact (I.smul_mem_iff (pow_ne_zero 2 (norm_ne_zero_iff.mpr hY))).mp hu

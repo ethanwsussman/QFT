@@ -1,0 +1,3 @@
+import Solution.Gibbs.Chessboard.BoundByMultipleReflectionsProof  import Solution.Polymers.FreeEnergyDefs  import Solution.Gibbs.Chessboard.CentreOfACopyProof  set_option autoImplicit false
+open MeasureTheory Filter  namespace YangMills.Construction.LawInAState.LeastTorusDomination  open ChessboardTori ReflectedCopies  variable {D : ChessboardSetup}
+theorem cellCount_cubicCounts (D : ChessboardSetup) (e : ℕ) : ((cellCount (cubicCounts D e) : ℕ) : ℝ) = (2 * (D.L : ℝ) ^ e) ^ 4 := by rw [cellCount, (show ((cubicCounts D e).indexBox).card = ((2 * D.L ^ e) ^ 4 : ℕ) by rw [EvenIndexVector.indexBox, Fintype.card_piFinset]; simp only [Int.card_Ico, sub_zero, cubicCounts, Finset.prod_const, Finset.card_univ, Fintype.card_fin]; congr 1)]; push_cast; rfl

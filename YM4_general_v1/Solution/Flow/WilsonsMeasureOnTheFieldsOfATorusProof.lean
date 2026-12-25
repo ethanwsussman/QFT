@@ -1,0 +1,3 @@
+import Solution.Response.Frames.EntryBoundOfASymmetricSystem  import Solution.Flow.QuaternionWilsonMeasure  import Solution.Response.Coordinates.CountingSitesBondsPlaquettes  set_option autoImplicit false
+open MeasureTheory  open scoped Quaternion  namespace YangMills.Construction.ClusterExpansionOfAStep  open PeriodicLattice  variable {L m K n : ℕ}
+theorem periodicSite_period_length (hn : n = 2 * L ^ (m + K)) (hL : 0 < L) : torusSide L m = (n : ℝ) * meshSize L (K : ℤ) := by rw [hn, AxialReversal.torusSide_eq_mul_meshSize hL (K : ℤ)]; push_cast; rw [pow_add, zpow_add₀ (by exact_mod_cast hL.ne'), zpow_natCast, zpow_natCast]

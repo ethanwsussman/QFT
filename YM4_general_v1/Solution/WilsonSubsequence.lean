@@ -1,4 +1,4 @@
-import Solution.WilsonModelProof  import Solution.GaugeGroups.GaussianSubset  import YangMills.Calibration.StoppedTorusTail  import YangMills.Calibration.ReferencePairRescaling  import YangMills.Calibration.StoppingLevel  import YangMills.Calibration.ReferenceOnSmallTori  import Solution.WilsonOSProof
+import Solution.WilsonModelProof  import Solution.Fluctuations.Moments.GaussianSubset  import Solution.Calibration.StoppedTorusTail  import Solution.Calibration.ReferencePairRescaling  import Solution.Calibration.StoppingLevel  import Solution.Calibration.ReferenceOnSmallTori  import Solution.WilsonOSProof
 noncomputable section  namespace YangMills.Wilson  open Construction.MomentLaw (IntPlaquette intBarycenter intBarycenter_eq_add plaquetteBox)
 abbrev LatticeField (G : GaugeModel) := (Fin 4 → ℤ) → Fin 4 → G.Carrier
 def liftPeriodic {G : GaugeModel} {N : ℕ} [NeZero N] (U : Field G N) : LatticeField G := fun z => U (fun i => (z i : ZMod N))

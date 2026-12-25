@@ -1,6 +1,6 @@
 import Solution.GaugeGroups.WilsonTrace
-import YangMills.GaugeGroups.ExponentialChart
-import YangMills.Polymers.Contours.LinkLaw
+import Solution.GaugeGroups.ExponentialChart
+import Solution.Polymers.Contours.LinkLaw
 noncomputable section
 namespace YangMills.GaugeGroups
 open MeasureTheory Construction

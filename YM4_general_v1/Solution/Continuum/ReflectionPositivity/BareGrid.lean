@@ -1,0 +1,47 @@
+import Solution.Continuum.PhysicalLink  import Solution.Renormalization.Moments.OccupiedCells
+/-! ChessboardOfABareGridProof. A function on torus links with both endpoints in a cell can be read in the interior of the corresponding reflection cell. The lift never evaluates a link crossing the cell wall. -/  noncomputable section  open MeasureTheory Set  namespace YangMills.GaugeGroups.InfiniteLattice.Copies  open GaugeGroup Construction Construction.ChessboardTori Construction.CellWindows  open Construction.InfiniteLattice (linksWithin latticePointHom axisStep AmbientSpace)  open TorusFields Lattice.PeriodicLattice  open scoped Classical
+variable {D : ChessboardSetup} {g : ReflectionGrid D} {G : CellGrid} {n : ℕ} [NeZero n]
+local notation "Idx" => Fin 4 → ℤ
+private theorem bare_point (hs : g.cellRatio = (G.side:ℤ)) (ho : ∀ j, g.origin j = D.mesh * ((G.offset j:ℝ) - 1/2)) (k x : Idx) (hx : ∀ j, 0 ≤ x j ∧ x j < G.side) : (latticePointHom D.mesh (fun i => G.offset i + (G.side : ℤ) * k i + x i)).val ∈ interior (g.cell k) := by apply (ChessboardBoundOnReflectionGrids.mem_interior_cell_iff g).mpr; intro j; change _ < ((G.offset j + (G.side:ℤ) * k j + x j : ℤ) : ℝ) * D.mesh ∧ ((G.offset j + (G.side:ℤ) * k j + x j : ℤ) : ℝ) * D.mesh < _; rw [ho, g.cellSide_eq, hs]; push_cast; have h₀ : 0 ≤ (x j:ℝ) := (by exact_mod_cast (hx j).1); have h₁ : (x j:ℝ) + 1 ≤ G.side := (by exact_mod_cast (show x j + 1 ≤ (G.side:ℤ) by have := hx j; omega)); have hm := D.mesh_pos; exact ⟨(by nlinarith [mul_nonneg hm.le h₀]), (by nlinarith [mul_le_mul_of_nonneg_left h₁ hm.le])⟩
+def InsideBond (g : ReflectionGrid D) (k : Idx) (z : TorusSite n) (i : Fin 4) := ∃ x : Idx, siteOfInt x = z ∧ forward D.mesh x i ∈ linksWithin (interior (g.cell k))
+theorem insideBond_of_cell (hs : g.cellRatio = (G.side:ℤ)) (ho : ∀ j, g.origin j = D.mesh * ((G.offset j:ℝ) - 1/2)) (hn : G.side < n) {k : Idx} {z : TorusSite n} {i : Fin 4} (hz : z ∈ G.cell n k) (hy : z + unitStep n i ∈ G.cell n k) : InsideBond g k z i := by
+  obtain ⟨x,hx,rfl⟩ := (Finset.mem_filter.mp hz).2; obtain ⟨y,hy,he⟩ := (Finset.mem_filter.mp hy).2; let X : Idx := fun j => G.offset j + (G.side:ℤ)*k j + x j
+  have hi : ∀ j, 0 ≤ (x + Pi.single i 1 : Idx) j ∧ (x + Pi.single i 1 : Idx) j < G.side := fun j => by
+    have h := congrFun he j; rw [TorusLumps.unitStep_eq_siteOfInt,← TorusFields.siteOfInt_add] at h; simp only [siteOfInt,Pi.add_apply,add_assoc] at h; rw [ZMod.intCast_eq_intCast_iff_dvd_sub] at h; have he' : (0:ℤ) ≤ (Pi.single i 1 : Idx) j ∧ (Pi.single i 1 : Idx) j ≤ 1 := by by_cases h : j = i <;> simp [h]
+    obtain ⟨ht, ht'⟩ := hx j, hy j; have hz := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs h (by omega); rw [Pi.add_apply]; omega
+  refine ⟨X,rfl,bare_point hs ho k x hx,show (latticePointHom D.mesh X + axisStep D.mesh i).val ∈ interior (g.cell k) from ?_⟩; rw [← latticePoint_step,← map_add]
+  rw [(show X + (Pi.single i 1 : Idx) = fun j => G.offset j + (G.side:ℤ)*k j + (x + Pi.single i 1 : Idx) j by ext j; simp only [X,Pi.add_apply,add_assoc])]; exact bare_point hs ho _ _ hi
+variable [GaugeGroup]
+local notation "X" => GaugeField D.mesh
+def bareRead (g : ReflectionGrid D) (k : Idx) (n : ℕ) [NeZero n] (U : X) : Torus n := fun z i => if h : InsideBond g k z i then readField D.mesh U h.choose i else 1
+private theorem bare_continuous (k : Idx) : Continuous (bareRead g k n) := continuous_pi fun z => continuous_pi fun i => by simp only [bareRead]; split; · { exact (continuous_apply _).comp ((continuous_apply _).comp (continuous_readField _)) }; · { exact continuous_const }
+private theorem bare_local (k : Idx) : Measurable[regionSigma (interior (g.cell k))] (bareRead g k n) := by letI : MeasurableSpace X := regionSigma (interior (g.cell k)); refine Measurable.of_eval fun z => Measurable.of_eval fun i => ?_; simp only [bareRead]; split; · { rename_i h; apply toDatumGroup.continuous.measurable.comp; exact measurable_iff_comap_le.mpr (le_iSup₂_of_le (forward D.mesh h.choose i) h.choose_spec.2 le_rfl) }; · { exact measurable_const }
+theorem bare_test {F : Torus n → ℂ} (k : Idx) (hm : Measurable F) (hb : ∃ B : ℝ, ∀ W, ‖F W‖ ≤ B) : F ∘ bareRead g k n ∈ localTests g k := by obtain ⟨⟨B,hB⟩, hc⟩ := hb, bare_continuous (g:=g) (n:=n) k; exact ⟨⟨hm.comp (show Measurable (bareRead g k n) from Measurable.of_eval fun z => Measurable.of_eval fun i => ((continuous_apply i).comp ((continuous_apply z).comp hc)).measurable),B,fun _ => hB _⟩, @Measurable.comp _ _ _ (regionSigma (interior (g.cell k))) _ _ _ _ hm (bare_local k)⟩
+end YangMills.GaugeGroups.InfiniteLattice.Copies  end  /-! Reduce the Wilson product on a bare grid to the physical reflection estimate in PhysicalResidues. -/  noncomputable section  open MeasureTheory Set  namespace YangMills.GaugeGroups.InfiniteLattice.Copies  open GaugeGroup Construction Construction.ChessboardTori Construction.CellWindows TorusFields Lattice.PeriodicLattice  open scoped Classical  variable {D : ChessboardSetup} {g : ReflectionGrid D} {G : CellGrid} {n : ℕ} [NeZero n] [GaugeGroup] (h : datum.c = datum.d) (hs : datum.IsSimple)
+local notation "Idx" => Fin 4 → ℤ
+local notation "X" => GaugeField D.mesh
+end YangMills.GaugeGroups.InfiniteLattice.Copies  end  noncomputable section  namespace YangMills.GaugeGroups.InfiniteLattice.Copies  open Construction Construction.ChessboardTori Construction.CellWindows  open scoped Classical
+theorem bare_size {L n e b : ℕ} (hL : Conventions.IsAdmissibleBlockingFactor L) {β : ℝ} (hβ : 0 < β) (hn : n = 2*L^e) (he : 2 ≤ e) {G : CellGrid} (hs : G.side = L^b) (hb : 1 ≤ b) (hf : 2*G.side ≤ n) : ∃ (D : ChessboardSetup) (g : ReflectionGrid D), D.β = β ∧ n = 2 * D.L ^ ((D.m : ℕ) + (D.K : ℕ)) ∧ g.cellRatio = (G.side:ℤ) ∧ (∀ j, g.origin j = D.mesh * ((G.offset j:ℝ) - 1/2)) ∧ G.side < n ∧ 2*g.cellSide ≤ PeriodicLattice.torusSide D.L D.m ∧ G.indices n = indices g D.m := by
+  have h₁ : 1 < L := hL.two_le; have hbe : b ≤ e := (by rw [hn,hs] at hf; exact (Nat.pow_le_pow_iff_right h₁).mp (by omega)); let D : ChessboardSetup := ⟨⟨L,hL,1,⟨e-1,by omega⟩⟩, β, hβ⟩; let g : ReflectionGrid D := ⟨((b-1:ℕ):ℤ),by change 1 - (1:ℤ) ≤ _; omega, (fun j => D.mesh * ((G.offset j:ℝ) - 1/2)),fun j => ⟨G.offset j-1,by push_cast; ring⟩⟩; have hp : 0 < L := hL.pos; have hpos : 0 < G.side := hs ▸ pow_pos hp _; refine ⟨D,g,rfl,?_,?_,fun _ => rfl,by omega,?_,?_⟩
+  · change n = 2 * L ^ (e-1+1); rw [Nat.sub_add_cancel (by omega : 1 ≤ e),hn]
+  · change (L : ℤ) ^ (((b-1:ℕ):ℤ)+1).toNat = _; rw [show (((b-1:ℕ):ℤ)+1).toNat = b by omega,hs]
+    push_cast; rfl
+  · { change 2 * (L:ℝ)^((b-1:ℕ):ℤ) ≤ 2*(L:ℝ)^(e-1); rw [zpow_natCast]; exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by exact_mod_cast h₁.le) (by omega)) (by norm_num) }; · { have hi : n / G.side = boardSide g D.m := (by have he' : n = G.side * (2 * L^(e-b)) := (by rw [hs,hn,mul_left_comm,← pow_add,Nat.add_sub_of_le hbe]); rw [he',Nat.mul_div_cancel_left _ hpos]; exact show _ = 2 * L^(((e-1:ℕ):ℤ) - ((b-1:ℕ):ℤ)).toNat by rw [show (((e-1:ℕ):ℤ) - ((b-1:ℕ):ℤ)).toNat = e-b by omega]); ext i; rw [mem_indices]; simp only [CellGrid.indices,Fintype.mem_piFinset,Finset.mem_Ico,hi] }
+end YangMills.GaugeGroups.InfiniteLattice.Copies  end  /-! For copies in a common parity class the grid mover is just translation by the difference of cell centers. -/  noncomputable section  open MeasureTheory Set  namespace YangMills.GaugeGroups.InfiniteLattice.Copies  open GaugeGroup Construction Construction.ChessboardTori Construction.CellWindows  open Construction.InfiniteLattice (AmbientSpace latticePointHom shift)  open TorusFields Lattice.PeriodicLattice  open scoped Classical
+variable {D : ChessboardSetup} {g : ReflectionGrid D} {G : CellGrid} {n : ℕ} [NeZero n] [GaugeGroup] (h : datum.c = datum.d) (hs : datum.IsSimple)
+local notation "Idx" => Fin 4 → ℤ
+local notation "X" => GaugeField D.mesh
+omit [GaugeGroup] in
+theorem bare_parity_shift {i j : Idx} (he : ∀ a, Even (j a - i a)) (hS : g.cellRatio = (G.side:ℤ)) : g.tileSymmetry i j = shift (latticePointHom D.mesh (fun a => (G.side:ℤ)*(j a-i a))) := by
+  choose t ht using he; have H := ReflectionGroupCoordinatesProof.statement_holds D g; obtain ⟨r,hr,er,_⟩ := H.translate_mem t; have hv (a) : (j a:ℝ) - (i a:ℝ) = (t a:ℝ) + (t a:ℝ) := (by exact_mod_cast ht a); have hm : g.mover (g.cell i) (g.cell j) = ⟨r,hr⟩ := by
+    apply ReflectionGroupAndTransport.mover_eq H ⟨i,rfl⟩ ⟨j,rfl⟩; change (r : AmbientSpace → AmbientSpace) '' g.cell i = g.cell j; rw [er]; ext x; constructor
+    · rintro ⟨y,hy,rfl⟩ a; change y a + 2*g.cellSide*t a - _ ∈ Icc _ _
+      rw [show y a + 2*g.cellSide*t a - (g.origin a + g.cellSide*j a) = y a - (g.origin a + g.cellSide*i a) by nlinarith [congrArg (g.cellSide * ·) (hv a)]]
+      exact hy a
+    · intro hx; refine ⟨x - (fun a => 2*g.cellSide*t a),?_,sub_add_cancel _ _⟩; intro a; change x a - 2*g.cellSide*t a - _ ∈ Icc _ _
+      rw [show x a - 2*g.cellSide*t a - (g.origin a + g.cellSide*i a) = x a - (g.origin a + g.cellSide*j a) by nlinarith [congrArg (g.cellSide * ·) (hv a)]]
+      exact hx a
+  suffices e : (g.tileSymmetry i j).toFun = (shift (latticePointHom D.mesh (fun a => (G.side:ℤ)*(j a-i a)))).toFun by
+    exact (show Function.Injective (Construction.InfiniteLattice.LatticeSymmetry.toFun (a:=D.mesh))
+      by rintro ⟨f,h,h'⟩ ⟨f',k,k'⟩ eq; cases eq; rfl) e
+  unfold ReflectionGrid.tileSymmetry; rw [hm]; refine er.trans ?_; funext x a; change x a + 2*g.cellSide*t a = x a + ((G.side * (j a-i a) : ℤ):ℝ)*D.mesh; rw [g.cellSide_eq,hS]; push_cast; rw [hv]; ring

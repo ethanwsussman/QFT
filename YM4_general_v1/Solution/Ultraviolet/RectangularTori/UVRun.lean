@@ -1,0 +1,3 @@
+import Solution.Continuum.GeneralContinuum  import Solution.Ultraviolet.RectangularTori.UVBulk
+set_option autoImplicit false  namespace YangMills.GaugeGroups.WilsonRectangle  open Construction SimpleModel TotalDensities
+theorem uvDerivative_floor (M : SimpleModel) : HoldsAtAdmissibleParameters fun T _ => max (RG.Initial.wilsonDerivatives M).choose (4*T.coupling) + 1 ≤ T.derivBound := by let D : AssignmentConstraints := ⟨fun _ => True,fun _ => 0, fun a => max (RG.Initial.wilsonDerivatives M).choose (4*a)+1,fun _ => 1, fun _ _ => 1,fun _ _ _ => 0,fun _ _ _ => 0,fun _ => 0⟩; exact ⟨D,⟨ColdStepAtMirrorFrames.EventuallyInParameters.of_floors (fun _ => 0) 0 0 (fun _ _ _ _ _ => trivial),fun _ => one_pos,fun _ _ => one_pos⟩, fun T _ hd => ⟨0,fun _ _ => hd.derivBound_ge⟩⟩

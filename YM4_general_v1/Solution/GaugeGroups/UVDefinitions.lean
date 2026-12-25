@@ -1,2 +1,0 @@
-import Solution.GaugeGroups.SimpleModel
-import YangMills.Lattice.Coordinates.WilsonGibbsMeasure

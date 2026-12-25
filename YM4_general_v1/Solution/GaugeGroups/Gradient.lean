@@ -1,4 +1,4 @@
-import Solution.GaugeGroups.Casimir  import YangMills.ConstantLinks.ModeMassRow  import Solution.GaugeGroups.SupportHessian  import YangMills.GaugeGroups.UnitaryMoment  import YangMills.Response.Bounds.LocalMoments
+import Solution.GaugeGroups.Casimir  import Solution.ConstantLinks.ModeMassRow  import Solution.Geometry.Hessians.SupportHessian  import Solution.GaugeGroups.UnitaryMoment  import Solution.Response.Bounds.LocalMoments
 namespace YangMills.GaugeGroups.SimpleModel  open GaugeDatum WilsonTrace  open scoped RealInnerProductSpace Matrix  variable (S : SimpleModel)
 noncomputable def basisM (i : Fin S.D.dim) := S.D.toMatrix (S.basis i)
 noncomputable def realAdjoint (x : S.D.traceLieAlgebra) := LinearMap.toMatrix S.basis.toBasis S.basis.toBasis (lieAd x)

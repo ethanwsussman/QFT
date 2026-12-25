@@ -1,4 +1,4 @@
-import Solution.GaugeGroups.UVCompactConclusion
+import Solution.Ultraviolet.ScaleLimits.UVCompactConclusion
 
 namespace YangMills.GaugeGroups
 

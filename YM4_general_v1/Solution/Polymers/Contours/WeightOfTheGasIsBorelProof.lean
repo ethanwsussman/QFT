@@ -1,0 +1,3 @@
+import Solution.Polymers.Contours.CostsOfTwoSettings  import Solution.Polymers.Contours.ImageStateKeepsTranslationsProof  import Solution.Response.Coupling.DensityOfTheStepOnTwoToriAtParametersProof  import Solution.Polymers.Contours.LabelsByShapesProof  set_option autoImplicit false
+open scoped Classical  set_option linter.unusedSectionVars false  namespace YangMills.Construction.ClusterExpansionOfAStep  namespace BlockActivityMeasurability
+theorem exists_exp_tail_le {δ A τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ) : ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q → A * Real.exp (-(δ * (q : ℝ))) ≤ τ := by obtain ⟨N, hN⟩ := ExponentialPowerBounds.eventually_shifted_pow_mul_exp_neg_lt 0 A 0 hδ hτ; exact ⟨N, fun q hq => by simpa only [pow_zero, mul_one] using (hN q hq).le⟩

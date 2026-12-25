@@ -1,4 +1,4 @@
-import Solution.WilsonQuaternionModel  import YangMills.Calibration.ReferenceCoupling  import YangMills.Moments.Correlations.CopiesAtTheLevelOfTheirRadiusProof  import YangMills.Assembly.GreenFunctions  import YangMills.Moments.Model.TheLawAtEightPointsInAVolumeFirstLimitProof
+import Solution.WilsonQuaternionModel  import Solution.Calibration.ReferenceCoupling  import Solution.Moments.Correlations.CopiesAtTheLevelOfTheirRadiusProof  import Solution.Assembly.GreenFunctions  import Solution.Moments.Model.TheLawAtEightPointsInAVolumeFirstLimitProof
 open MeasureTheory ProbabilityTheory  namespace YangMills.Wilson  open Construction Complex Construction.PeriodicLattice
 theorem bump_eq : bump = YangMills.fixedReferenceBump := funext fun x => by simp [bump,YangMills.fixedReferenceBump, TopAux.NonemptyTestClasses.scaledBump, TopAux.NonemptyTestClasses.unitBump,Pi.smul_apply,smul_eq_mul]
 open Construction.TestFunctions Set Filter  open scoped Topology

@@ -1,0 +1,24 @@
+import Solution.Response.Flux.Projection  import Solution.Response.Flux.Anchor
+namespace YangMills.GaugeGroups.SimpleModel.Flux  open Construction TorusFields TorusLumps GaugeDatum GaugeDatum.NormalizingIntegral Filter  open scoped Topology  variable {S : SimpleModel} (X : S.D.traceLieAlgebra) {n L : ℕ} [NeZero n] [NeZero L]
+private noncomputable def size (n : ℕ) := ‖X‖ / (n:ℝ)^2
+private theorem small : Tendsto (fun m : ℕ => size X (m*L)) atTop (𝓝 0) := by have h : Tendsto (fun m : ℕ => m*L) atTop atTop := tendsto_atTop_mono (f := fun m => m) (fun m => Nat.le_mul_of_pos_right m (NeZero.pos L)) tendsto_id; exact (tendsto_const_nhds (x := ‖X‖)).div_atTop ((tendsto_pow_atTop (by decide : 2 ≠ 0)).comp (tendsto_natCast_atTop_atTop.comp h))
+private theorem face_le (hX : S.curve X 1 = 1) (q : Wilson.Face n) : Wilson.energy S.model (field X n) q ≤ size X n ^ 2 / 2 := by obtain ⟨⟨z,i,j⟩,h⟩ := q; rw [energy X hX z i j h]; split; · { have h := cost_le X n (NeZero.pos n); have hn : 0 < (n:ℝ) := (by exact_mod_cast NeZero.pos n); rw [size,div_pow,← pow_mul,div_right_comm]; rw [le_div_iff₀ (by positivity),mul_comm]; exact h }; · { positivity }
+noncomputable def Fits (L n : ℕ) [NeZero L] [NeZero n] : Prop := ∀ c : TorusBond n, S.plainMean L (field X (n*L)) c ∈ tube S.D ∧ S.D.nearestPoint (S.plainMean L (field X (n*L)) c) = S.D.toSpace (field X n c.1 c.2)
+theorem fits (hX : S.curve X 1 = 1) (hL : Odd L) : ∀ᶠ m : ℕ in atTop, ∀ [NeZero m], Fits X L m := by have h := (small X (L := L)).const_mul (ribbonArea L : ℝ); rw [mul_zero] at h; filter_upwards [project X hX hL,h.eventually (gt_mem_nhds S.D.reach_pos)] with m hp hm hm' c; refine ⟨?_,hp c⟩; obtain ⟨P,_,hk⟩ := S.mean_bound hL c; let W := field X (m*L); have he : 0 ≤ size X (m*L) := (by unfold size; positivity); refine lt_of_le_of_lt (Metric.infDist_le_dist_of_mem (show S.D.toSpace (S.straightLink L W c) ∈ S.D.groupSet from ⟨_,rfl⟩)) ?_; rw [dist_eq_norm]; exact (hk W _ he (fun q _ => face_le X hX q)).trans_lt hm
+end YangMills.GaugeGroups.SimpleModel.Flux  noncomputable section  namespace YangMills.GaugeGroups.SimpleModel.Flux  open Construction TorusFields GaugeDatum GaugeDatum.NormalizingIntegral Filter  variable {S : SimpleModel} (X : S.D.traceLieAlgebra)
+def probe : Blocking.FluxProbe S := ⟨X, (fun _ m => field X (m+1)), fun p k m => cost X ((m+1)*p.side^k)⟩
+def potential (n : ℕ) [NeZero n] : Plane.Angles n := fun b => angle b.1 b.2
+theorem constant (hX : S.curve X 1 = 1) (n : ℕ) [NeZero n] : Plane.ConstantFlux X form (Plane.δ n) (potential n) := by intro z i j _; rw [Plane.δ,one_div]; exact phase X hX z i j
+def chain (L n k : ℕ) [NeZero n] [NeZero L] : S.BondChain L n k := fun j b => field X (n * L^(k-j)) b.1 b.2
+private theorem shift_field {r m : ℕ} [NeZero r] [NeZero m] (e : r = m) : S.shiftField e (fun b => field X m b.1 b.2) = fun b => field X r b.1 b.2 := by subst m; rfl
+theorem chain_top (L m k : ℕ) [NeZero L] : S.shiftField (show m+1 = (m+1)*L^(k-k) by simp) (chain X L (m+1) k k) =
+      fun b => (probe X).field k m b.1 b.2 := shift_field X _
+variable (L n k : ℕ) [NeZero L] [NeZero n]
+private theorem chain_mean (j : ℕ) (hj : j < k) (c : TorusBond (n * L^(k-(j+1)))) : S.fieldMean L (S.shiftField (chartSide L n k j hj) (chain X L n k j)) c = S.plainMean L (field X (n * L^(k-(j+1))*L)) c := by unfold chain; rw [shift_field]; rfl
+def Matched (R : S.BondChain L n k) : Prop := S.ChartDomain L n k R ∧ ∀ j, ∀ hj : j < k, ∀ c, S.referenceDefect L (S.shiftField (chartSide L n k j hj) (R j)) (R (j+1)) c = 1
+theorem matched (hX : S.curve X 1 = 1) (hL : Odd L) : ∀ᶠ m : ℕ in atTop, ∀ [NeZero m], ∀ k, Matched L m k (chain X L m k) := by
+  obtain ⟨N,hN⟩ := eventually_atTop.mp (fits X hX hL); refine eventually_atTop.mpr ⟨N,fun m hm hm' k => ?_⟩; have h (j : ℕ) := hN (m * L^(k-(j+1))) (hm.trans (Nat.le_mul_of_pos_right _ (pow_pos hL.pos _))); constructor
+  · intro j hj c; rw [chain_mean X L m k j hj]; exact (h j c).1
+  intro j hj c; rw [referenceDefect,chain_mean X L m k j hj,mul_inv_eq_one]; apply ExponentialLocalCharts.toSpace_injective; rw [S.D.toSpace_projectedLink]; exact (h j c).2.symm
+theorem Matched.cost {R : S.BondChain L n k} (h : Matched L n k R) (a : ℝ) : S.chainCost L n k a R = Wilson.action S.model (fun z i => R 0 (z,i)) := by rw [chainCost,add_eq_left]; refine mul_eq_zero.mpr (.inr (Finset.sum_eq_zero fun u _ => ?_)); dsimp only; rw [(mul_inv_eq_one.mp (h.2 u.1.val u.1.isLt u.2)),supportGap,support_at_projection (h.1 _ u.1.isLt _),S.D.toSpace_projectedLink,sub_self]
+/-- The threshold on the top side is independent of the depth. The exact cost is the denominator in the coupling readout, on the refined lattice. -/ theorem chain_cost (hX : S.curve X 1 = 1) (hL : Odd L) : ∀ᶠ m : ℕ in atTop, ∀ [NeZero m], ∀ k a, S.chainCost L m k a (chain X L m k) = cost X (m*L^k) := by filter_upwards [matched X L hX hL] with m hm hm' k a; rw [Matched.cost _ _ _ (hm k)]; exact action_eq X hX

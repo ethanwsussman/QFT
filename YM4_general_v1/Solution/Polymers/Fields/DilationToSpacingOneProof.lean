@@ -1,0 +1,3 @@
+import Solution.Continuum.Geometry.GeometryAndFreeKernelOfATestPairProof  import Solution.Polymers.Reflection.ReconstructionOfAFunctionalProof  import Solution.Continuum.Tests.RulesOfTheOrthogonalAction  import Solution.Gibbs.Fields.IsometriesAndPlaquetteMeans  import Solution.Gibbs.Fields.BoxRepresentsTheTorusAndItsThinBoundaryLayerProof  set_option autoImplicit false
+open MeasureTheory Set YangMills.Construction.InfiniteLattice  open scoped Matrix Pointwise  namespace YangMills.Construction.UnitSpacing
+theorem euclidNormVec_smul (t : ℝ) (v : AmbientSpace) : TorusMetric.euclidNormVec (t • v) = |t| * TorusMetric.euclidNormVec v := Dilation.euclidNormVec_smul t v
